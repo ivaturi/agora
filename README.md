@@ -1,0 +1,26 @@
+# Agora
+
+Learn how an economy works on the phone, five minutes at a time, in the order of Thomas Sowell's *Basic Economics*. You see an idea happen before you hear its name. *Agora* (αγορά) is Greek for marketplace.
+
+Live at https://ivaturi.github.io/agora/. Static site: plain JS, no build step, progress in localStorage and, if you connect a token, a private GitHub gist.
+
+- [Vision, principles and persona](docs/vision.md)
+- [Learning log](docs/learning-log.md)
+- [Ideas parking lot](docs/ideas.md)
+- [Changelog](CHANGELOG.md)
+
+Run locally: `python3 -m http.server` and open it in a browser. Test after any change: `node tools/test.mjs`.
+
+## How it's put together
+
+- `js/lessons.js`: the lessons, as data. The test checks that no step uses a term before it has been named.
+- `js/labs.js`: the things you can change and watch. The test checks that they do what the lessons say.
+- `js/lesson.js` plays a lesson. `js/quizzes.js` holds the quizzes; `js/quiz.js` plays and lists them.
+- `js/app.js` has home, the list of lessons, the notebook, settings, sync and versions.
+- `js/store.js`: progress and gist sync.
+
+A push to `main` runs the test and deploys.
+
+The lessons are in Agora's own words. It isn't connected with the author or publisher of *Basic Economics*.
+
+MIT, see [LICENSE](LICENSE). The Inter font has [its own licence](fonts/Inter-OFL.txt).

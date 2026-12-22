@@ -1,0 +1,128 @@
+// Home, the list of lessons, the notebook, settings, sync and versions. Lessons are played in lesson.js, quizzes in quiz.js.
+(() => {
+  const app = document.getElementById("app"), written = Lessons.list.length;
+  const VERSION = "0.1.0";
+  // GitHub's template link for a token named Agora: gists read and write only, never expires.
+  const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Agora&description=Keeps+your+Agora+progress+in+a+private+gist&expires_in=none&gists=write";
+  const $ = q => app.querySelector(q);
+  const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  const close = to => `<a href="${to}">close</a>`;
+  const when = date => new Date(date + "T12:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  const top = title => `<header class="top"><span>${title}</span><a href="#home">close</a></header>`;
+  const upNext = () => { const f = Store.finished(); return Lessons.list.findIndex((_, i) => !f[i + 1]) + 1; };
+
+  function home() {
+    const n = upNext(), started = n && Store.stepIn(n) > 0;
+    app.innerHTML = `<div class="stage home"><h1>agora <small>marketplace</small></h1><p class="note">learn how an economy works, five minutes at a time</p>
+      ${n ? `<a class="start" href="#lesson-${n}"><small>level 1 · prices</small><b>lesson ${n}</b><span>${started ? "carry on where you left off" : Lessons.list[n - 1].about}</span></a>`
+        : `<a class="start" href="#quizzes"><small>level 1 · prices</small><b>out in the world</b><span>The lessons are done. Now try situations they never showed you.</span></a>`}
+      <a class="quiet" href="#lessons">all ${written} lessons</a></div>
+      <nav class="bottom quietly"><span><a href="#notebook">notebook</a><a href="#quizzes">quiz</a></span><a href="#settings">settings</a></nav>`;
+  }
+
+  function lessons() {
+    const f = Store.finished(), next = upNext();
+    const row = (title, i) => {
+      const n = i + 1, text = `<span class="n">${n}</span><span>${title}</span><span class="n">${f[n] ? when(f[n]) : n === next ? "next" : ""}</span>`;
+      return `<li><a href="#lesson-${n}">${text}</a></li>`;
+    };
+    app.innerHTML = `${top("lessons")}
+      <section class="level"><h2><span>level 1 · prices</span><small>Prices and markets</small></h2><ol class="lessons">${Lessons.list.map(l => l.title).map(row).join("")}</ol></section>
+      ${Lessons.later.map(([name, part], i) => `<section class="level ahead"><h2><span>level ${i + 2} · ${name}</span><small>${part}</small></h2></section>`).join("")}
+      <p class="note">On the right, the part of Basic Economics each level follows. Only level 1 is written.</p>`;
+  }
+
+  function notebook() {
+    const f = Store.finished(), done = Lessons.list.map((l, i) => ({ ...l, n: i + 1 })).filter(l => f[l.n]).reverse();
+    // One line per lesson, with its ideas folded underneath, as in Bora. The newest starts open.
+    app.innerHTML = top("notebook") + (done.length ? done.map((l, i) => `<details class="entry" ${i ? "" : "open"}><summary><span class="n">${l.n}</span><span>${l.ideas.map(x => x[0]).join(", ") || l.title}</span></summary>
+        <dl>${l.ideas.map(([word, text]) => `<dt>${word}</dt><dd>${text}</dd>`).join("")}</dl>
+        <p class="can">You can explain: <i>${l.paper}</i></p><p class="note">In the book: ${l.book} · finished ${when(f[l.n])}</p>
+        ${(l.sources || []).map(([name, url]) => `<p class="note"><a href="${url}" target="_blank" rel="noopener">${name}</a></p>`).join("")}</details>`).join("")
+      : `<p class="lead">Nothing here yet. Ideas gather here, in plain words, as you finish each lesson.</p>`);
+  }
+
+  // What went wrong, in plain words.
+  function why(e) {
+    if (e.status === 401) return "GitHub didn't accept that token. Check that you copied all of it, and that it hasn't expired.";
+    if (e.status === 403 || e.status === 404) return `The token works, but it can't ${e.method === "GET" ? "read" : "write"} your gist. Make a new one with the link: it sets Gists to read and write.`;
+    if (e.status === 0) return "Couldn't reach GitHub. Check that you're online and try again.";
+    return `That didn't work (${e.message}).`;
+  }
+
+  // Settings, sync and versions are laid out as in Bora and Fika: a small label, then rows that open.
+  function settings() {
+    const row = (to, text, note) => `<ul class="rows"><li><a href="${to}"><span>${text}</span><span class="right-note">${note} &nbsp;→</span></a></li></ul>`;
+    app.innerHTML = `${top("settings")}
+      <p class="section">sync</p>
+      ${row("#sync", "private gist on github", Store.hasToken() ? "on" : "off")}
+      <p class="section">version</p>
+      ${row("#versions", `agora ${VERSION}`, "history")}
+      <p class="section">sources</p>
+      <p class="small-print">The course follows the order of Basic Economics by Thomas Sowell, in Agora's own words. It isn't connected with the author or the publisher. </p>
+      <p class="small-print">The headlines and the numbers in the experiments are made up, to show which way things move. Where a lesson speaks of a real study, the notebook links to it.</p>
+      <p class="small-print">The <a href="https://github.com/ivaturi/agora" target="_blank" rel="noopener">code</a> is MIT licensed. The typeface is <a href="fonts/Inter-OFL.txt">Inter</a> (SIL Open Font License).</p>
+      <p class="small-print faint">Nothing you do here is counted, or sent anywhere except to your own gist.</p>`;
+  }
+
+  function syncScreen(message = "") {
+    const on = Store.hasToken(), last = Store.lastSync();
+    app.innerHTML = `<header class="top"><span>sync</span>${close("#settings")}</header>
+      <form id="connect" class="page" action="#" method="post" autocomplete="on">
+        <h2 class="title">${on ? "Synced with your gist" : "Save in a private gist"}</h2>
+        <div class="body">${on ? `<p>Your lessons, quizzes and notebook are saved in a private gist on your GitHub account. Agora syncs when you open it, and after every lesson or quiz you finish.</p>
+            <p>${last ? `Last synced ${new Date(last).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}.` : "Not synced yet."}</p>`
+          : `<p>Your progress is only on this device. To keep it when you change phones, connect a GitHub token here, once on each device. One you made for Bora, Fika or Fairbairn works too.</p>
+            <p><a href="${TOKEN_URL}" target="_blank" rel="noopener">Create a token on GitHub</a></p>
+            <input class="vh" type="text" name="username" autocomplete="username" value="Agora" readonly tabindex="-1" aria-hidden="true">
+            <input id="token" name="password" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" aria-label="GitHub token">`}
+          <p class="message" role="status">${esc(message)}</p></div>
+        <nav class="bottom">${on ? `<button type="button" id="off" class="back">disconnect</button><button type="button" id="now">sync now</button>` : `<span></span><button type="submit">save &nbsp;→</button>`}</nav></form>`;
+    const busy = text => { app.querySelectorAll(".bottom button").forEach(b => b.disabled = true); $(".message").textContent = text; };
+    const stay = text => { if (location.hash === "#sync") syncScreen(text); };
+    $("#connect").onsubmit = e => {
+      e.preventDefault();
+      if (on) return;
+      const token = $("#token").value.trim();
+      if (!token) return $("#token").focus();
+      busy("Connecting…");
+      Store.connect(token).then(() => stay("Done. Your progress is now in your gist."), e => stay(why(e)));
+    };
+    if (!on) return;
+    $("#now").onclick = () => { busy("Syncing…"); Store.sync().then(() => stay("Synced."), e => stay(why(e) + " Everything is still on this device.")); };
+    $("#off").onclick = () => { Store.disconnect(); syncScreen("Disconnected. Everything is still on this device."); };
+  }
+
+  // The versions are read straight from CHANGELOG.md, so the history is written once.
+  function parseLog(md) {
+    return md.split(/^## /m).slice(1).map(part => {
+      const [, number, name, date] = part.match(/^(\S+) · (.+?)(?: \((\d{4}-\d\d-\d\d)\))?\s*\n/) || [];
+      const news = (part.split(/^\*\*.+\*\*\s*$/m)[1] || "").split("\n").filter(l => l.startsWith("- ")).map(l => l.slice(2));
+      return { number, name, date, news };
+    });
+  }
+  function versions() {
+    const head = `<header class="top"><span>versions</span>${close("#settings")}</header>`;
+    app.innerHTML = head;
+    fetch(`CHANGELOG.md?v=${VERSION}`).then(r => r.ok ? r.text() : Promise.reject()).then(md =>
+      head + `<div class="versions">${parseLog(md).map(v => `<section class="version"><h2><span class="v-number">${esc(v.number)}</span><span>${esc(v.name)}</span><span class="v-date">${v.date ? when(v.date) : ""}</span></h2>
+        <ul>${v.news.map(n => `<li>${esc(n)}</li>`).join("")}</ul></section>`).join("")}</div>`,
+      () => head + `<p class="lead">Couldn't load it. Check that you're online and try again.</p>`
+    ).then(html => { if (location.hash === "#versions") app.innerHTML = html; });
+  }
+
+  function route() {
+    const name = location.hash.slice(1), [, kind, number] = name.match(/^(lesson|quiz)-(\d+)$/) || [], n = Number(number);
+    scrollTo(0, 0);
+    if (kind === "lesson" && Lessons.list[n - 1]) return Lesson.open(app, n);
+    if (kind === "quiz" && Quizzes.list[n - 1] && !Quiz.locked(n)) return Quiz.open(app, n);
+    if (kind === "quiz") return location.replace("#quizzes");
+    ({ lessons, notebook, quizzes: () => Quiz.menu(app, when), settings, sync: () => syncScreen(), versions }[name] || home)();
+  }
+  addEventListener("hashchange", route);
+  route();
+  // Another device may have moved on: pull quietly, and redraw only a screen that shows progress.
+  const refresh = () => Store.sync().then(() => { if (/^#?(home|lessons|notebook|quizzes)?$/.test(location.hash)) route(); }).catch(() => {});
+  if (Store.hasToken()) refresh();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && Store.hasToken()) refresh(); });
+})();
