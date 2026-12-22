@@ -58,10 +58,17 @@ Quizzes.list.forEach(set => {
 let place = Quizzes.start([0, 0, 0]);
 place = Quizzes.answer(place, true);
 place = Quizzes.answer(place, false);
-assert.deepEqual(place, { left: [2, 1], again: [1] });
+assert.deepEqual(place, { left: [2, 1], again: [1], clean: false });
 place = Quizzes.answer(Quizzes.answer(place, true), false);
-assert.deepEqual(place, { left: [1], again: [1] });
-assert.deepEqual(Quizzes.answer(place, true), { left: [], again: [] });
+assert.deepEqual(place, { left: [1], again: [1], clean: false });
+assert.deepEqual(Quizzes.answer(place, true), { left: [], again: [], clean: false });
+assert.equal([0, 0].reduce(p => Quizzes.answer(p, true), Quizzes.start([0, 0])).clean, true);
+// The list: what is folded together, and what each colour means. Beaten before misses were kept is amber
+assert.deepEqual(Quizzes.units.map(u => u.map(s => s.key)), [["lesson-1", "lesson-2", "lesson-3", "test-1"], ["lesson-4", "lesson-5", "lesson-6", "test-2"], ["lesson-7"]]);
+globalThis.Quizzes = Quizzes;
+globalThis.Store = { finished: () => ({ 1: "d", 2: "d" }), beaten: () => ({ "lesson-1.1": "d", "lesson-1.2": "d" }), perfect: () => ({ "lesson-1.2": "d" }) };
+const { stateOf } = require("../js/quiz.js");
+assert.deepEqual(["lesson-1.1", "lesson-1.2", "lesson-1.3", "lesson-2.2", "test-1.1"].map(id => stateOf(Quizzes.get(id))), ["some", "all", "open", "locked", "locked"]);
 
 // Labs do what the lessons say about them
 assert.deepEqual(Labs.village([false, false, false, false, true, true]), { bread: 40, shirts: 20 });

@@ -18,29 +18,63 @@ const Quiz = (() => {
     return [...list].sort((a, b) => rank(a) - rank(b)).map(nextIn).find(Boolean);
   }
 
+  // How a quiz looks in the list, as in Bora and Fika: locked, open, done with some missed on the way, or all right at once.
+  const STATES = { locked: "locked", open: "open, not done", some: "done, some missed", all: "100% right" };
+  function stateOf(q) {
+    if (Store.perfect()[q.id]) return "all";
+    if (Store.beaten()[q.id]) return "some";
+    return locked(q) ? "locked" : "open";
+  }
+
+  const INFO = `<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M10 9v5M10 6v.1" stroke-width="1.4"/></svg>`;
+
+  // Behind the information icon: how the quizzes work, so the list itself can stay bare.
+  function info(app) {
+    const terms = rows => `<dl class="terms">${rows.map(([name, text]) => `<div><dt>${name}</dt><dd>${text}</dd></div>`).join("")}</dl>`;
+    app.innerHTML = `<header class="top"><span>about the quizzes</span><a href="#quizzes">close</a></header>
+      <p class="section">three steps, each harder than the last</p>
+      ${terms([["1 · look", "Notice what's going on in a small scene."], ["2 · try", "Change something, and work out what follows."], ["3 · explain", "Say it in your own words, or use it somewhere new."]])}
+      <p class="section">three kinds</p>
+      ${terms([["lesson quiz", "4 questions on one lesson."], ["test", "6 questions on all the lessons so far. After lessons 3 and 6."], ["final test", "8 questions on the whole level."]])}
+      <p class="section">what opens when</p>
+      <p class="small-print">Finish the lessons, and step 1 opens. Answer every question right, and the next step opens. One you miss comes back at the end. You can take any quiz again.</p>
+      <p class="section">colours</p>
+      <ul class="key">${Object.entries(STATES).map(([state, label]) => `<li class="${state}"><i aria-hidden="true">${state === "locked" ? 1 : ""}</i>${label}</li>`).join("")}</ul>`;
+  }
+
+  // The list: one line per set with its three quizzes, folded by three lessons, and the final test at the end.
+  // A fold you change stays that way until you close the app.
+  const folds = {};
   function menu(app) {
     const beaten = Store.beaten();
     const mark = q => {
-      const past = beaten[q.id], wait = locked(q), label = `aria-label="${q.set.name}, ${Quizzes.STEPS[q.step - 1]}: ${past ? "beaten" : wait || "open"}"`;
-      return wait && !past ? `<span role="img" ${label}>${q.step}</span>` : `<a class="${past ? "past" : "now"}" href="#quiz-${q.id}" ${label}><i>${q.step}</i></a>`;
+      const state = stateOf(q), label = `aria-label="${q.set.name}, ${Quizzes.STEPS[q.step - 1]}: ${state === "locked" ? locked(q) : STATES[state]}"`;
+      return state === "locked" ? `<span role="img" ${label}><i>${q.step}</i></span>` : `<a class="${state}" href="#quiz-${q.id}" ${label}><i>${q.step}</i></a>`;
     };
     const row = set => {
       const all = steps(set), wait = !all.some(q => beaten[q.id]) && locked(all[0]);
       const name = set.kind === "lesson" ? Lessons.list[set.n - 1].title : set.name;
-      return `<li class="${set.kind} ${wait ? "" : "now"}"><span class="n">${set.kind === "lesson" ? set.n : ""}</span><span>${name}</span>${wait ? `<span class="n">${wait}</span>` : `<span class="steps">${all.map(mark).join("")}</span>`}</li>`;
+      return `<li class="${wait ? "" : "now"}"><span class="n">${set.kind === "lesson" ? set.n : ""}</span><span>${name}</span>${wait ? `<span class="n">${wait}</span>` : `<span class="steps">${all.map(mark).join("")}</span>`}</li>`;
     };
-    const all = Quizzes.list.flatMap(steps);
-    app.innerHTML = `<header class="top"><span>quiz</span><a href="#home">close</a></header>
-      <section class="level"><h2><span>level 1 · prices</span><small>${all.filter(q => beaten[q.id]).length} of ${all.length}</small></h2><ul class="sets">${Quizzes.list.map(row).join("")}</ul></section>
-      <p class="note">1 is for looking closely, 2 for trying things out, 3 for explaining. Answer every question right and the next one opens. One you miss comes back at the end.</p>`;
+    const count = sets => { const all = sets.flatMap(steps); return `${all.filter(q => beaten[q.id]).length} of ${all.length}`; };
+    const { units, list } = Quizzes, now = units.find(u => u.some(nextIn)) || units[0];
+    const unit = (sets, i) => {
+      const lessons = sets.filter(s => s.kind === "lesson").map(s => s.n), first = lessons[0], last = lessons.at(-1);
+      return `<details class="unit" data-fold="${i}" ${folds[i] ?? sets === now ? "open" : ""}><summary><span>${first === last ? `lesson ${first}` : `lessons ${first} to ${last}`}</span><span class="n">${count(sets)}</span></summary>
+        <ul class="sets">${sets.map(row).join("")}</ul></details>`;
+    };
+    app.innerHTML = `<header class="top"><span class="with-info">quiz<a href="#quiz-info" aria-label="About the quizzes">${INFO}</a></span><a href="#home">close</a></header>
+      <section class="level"><h2><span>level 1 · prices</span><small>${count(list)}</small></h2>${units.map(unit).join("")}
+        <ul class="sets final">${list.filter(s => s.kind === "final").map(row).join("")}</ul></section>`;
+    app.querySelectorAll(".unit").forEach(d => d.ontoggle = () => { folds[d.dataset.fold] = d.open; });
   }
 
   const WORDS = ["", "", "", "", "All four", "", "All six", "", "All eight"];
   function open(app, { id, set, step: part, questions }) {
-    const $ = q => app.querySelector(q), title = `quiz · ${set.name} · ${Quizzes.STEPS[part - 1]}`;
+    const $ = q => app.querySelector(q), title = `${set.name} · ${Quizzes.STEPS[part - 1]}`;
     const top = `<header class="top"><a href="#quizzes">agora</a><span>${title}</span></header>`;
     let place = Store.quizPlace(id) || Quizzes.start(questions), missed = false;
-    const onward = () => { place = Quizzes.answer(place, !missed); Store.quizLeftAt(id, place.left, place.again); place.left.length ? show() : result(); };
+    const onward = () => { place = Quizzes.answer(place, !missed); Store.quizLeftAt(id, place); place.left.length ? show() : result(); };
 
     function show() {
       const at = place.left[0], q = questions[at], done = questions.length - place.left.length;
@@ -83,7 +117,7 @@ const Quiz = (() => {
     }
 
     function result() {
-      Store.beat(id);
+      Store.beat(id, place.clean);
       Store.quizDone();
       const last = part === set.steps.length;
       const text = !last ? `Next, ${Quizzes.STEPS[part]}: ${["", "change something, and work out what follows", "something new, and you say why"][part]}.`
@@ -97,5 +131,6 @@ const Quiz = (() => {
     show();
   }
 
-  return { menu, open, locked, suggest };
+  return { menu, info, open, locked, suggest, stateOf };
 })();
+if (typeof module !== "undefined") module.exports = Quiz;

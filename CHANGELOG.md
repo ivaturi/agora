@@ -2,6 +2,21 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the GitHub Release.
 
+## 0.2.1 · Quizzes at a glance (2026-12-22)
+
+**What's new for you**
+
+- The quiz page looks like Bora's: folded by three lessons, in the same colours. A ring is open and not done, amber is done with some missed on the way, green is every question right on the first try. Locked ones are faint.
+- Tap the information icon beside its name to read about the steps, the kinds of test and the colours.
+
+**What we're testing**
+
+- Does one look at the list tell you what's done and what's left?
+
+**Known gaps**
+
+- Quizzes you finished before this version show amber, because misses weren't kept. Take one again without a miss to turn it green.
+
 ## 0.2.0 · Three quizzes for everything (2026-12-22)
 
 **What's new for you**

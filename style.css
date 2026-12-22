@@ -1,5 +1,5 @@
 @font-face { font-family: "Inter"; font-weight: 100 900; font-display: swap; src: url("fonts/inter-latin-wght-normal.woff2") format("woff2"); }
-:root { color-scheme: light; --paper: #f6f5f1; --ink: #1b1b1b; --soft: #66645f; --faint: #8b8983; --ghost: #c8c6c0; --rule: #d9d7d1; --accent: #2d6283; }
+:root { color-scheme: light; --paper: #f6f5f1; --ink: #1b1b1b; --soft: #66645f; --faint: #8b8983; --ghost: #c8c6c0; --rule: #d9d7d1; --accent: #2d6283; --left: #f1e2c0; --held: #b4c8b5; }
 * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
 body { background: var(--paper); color: var(--ink); font: 300 1rem/1.6 "Inter", -apple-system, "Helvetica Neue", sans-serif; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; touch-action: manipulation; }
@@ -115,19 +115,36 @@ svg { display: block; width: 100%; fill: none; stroke: currentColor; stroke-widt
 .lessons a, .lessons div { display: grid; grid-template-columns: 1.4rem minmax(0, 1fr) auto; gap: .5rem; align-items: center; min-height: 44px; }
 .lessons div, .lessons .n { color: var(--soft); }
 .lessons .n { font-size: .85rem; }
-/* Quizzes, as in Bora: a line per set, with its three steps */
-.sets { list-style: none; color: var(--soft); }
-.sets li { display: grid; grid-template-columns: 1.4rem minmax(0, 1fr) auto; gap: .5rem; align-items: center; min-height: 48px; line-height: 1.35; }
-.sets .test { margin-bottom: 1.1rem; }
+/* The quizzes, as in Bora: a line per lesson, with its three quizzes at the end */
+.unit summary { display: grid; grid-template-columns: minmax(0, 1fr) auto .7rem; gap: .5rem; align-items: center; min-height: 48px; cursor: pointer; list-style: none; }
+.unit summary::-webkit-details-marker { display: none; }
+.unit summary::after { content: "+"; text-align: center; color: var(--soft); }
+.unit[open] summary::after { content: "–"; }
+.unit .n, .sets .n { font-size: .85rem; color: var(--soft); }
+.sets { list-style: none; margin-bottom: 1rem; color: var(--soft); }
+.sets li { display: grid; grid-template-columns: 1.9rem minmax(0, 1fr) auto; gap: .5rem; align-items: center; min-height: 48px; }
+.sets li > span:nth-child(2) { line-height: 1.35; }
 .sets .now { color: var(--ink); }
-.sets .n { font-size: .85rem; color: var(--soft); }
-.steps { display: flex; margin-right: -.9rem; }
-.steps > * { display: flex; align-items: center; justify-content: center; width: 44px; height: 48px; color: var(--ghost); }
-.steps i { font-style: normal; padding: 0 .2rem .1rem; border-bottom: 1px solid transparent; }
-.steps .now i { border-color: var(--ink); }
-.once:empty { display: none; }
-.steps .past { color: var(--accent); }
+.sets.final { margin: 0; }
+.sets.final li { grid-template-columns: minmax(0, 1fr) auto; }
+.sets.final .n:first-child { display: none; }
+.steps { display: flex; margin-right: -.4rem; }
+.steps > * { display: flex; align-items: center; justify-content: center; width: 44px; height: 48px; color: var(--faint); }
+/* As in Fika. Locked: a bare number. Open: a ring. Taken, with some missed: amber. All right: green. */
+.steps i, .key i { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 1px solid transparent; border-radius: 50%; font-style: normal; }
+.steps .open i, .key .open i { border-color: var(--soft); color: var(--ink); }
+.steps .some i, .key .some i { background: var(--left); color: var(--ink); }
+.steps .all i, .key .all i { background: var(--held); color: var(--ink); }
+.key { display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: .5rem 1.2rem; list-style: none; margin-top: .8rem; font-size: .85rem; color: var(--soft); }
+.key li { display: flex; align-items: center; gap: .5rem; }
+.key i { flex: none; width: 16px; height: 16px; }
+.key .locked i { color: var(--faint); }
+.with-info { display: flex; align-items: center; }
+.top .with-info a { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; }
+.terms div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: .8rem; margin-top: .6rem; font-size: .95rem; line-height: 1.5; }
+.terms dd { color: var(--soft); }
 .once { font-size: .85rem; color: var(--soft); }
+.once:empty { display: none; }
 .level + .note { margin: 1.6rem 0; }
 .lead { margin-top: 1rem; color: var(--soft); }
 .entry summary { display: grid; grid-template-columns: 1.4rem minmax(0, 1fr) .7rem; gap: .5rem; align-items: center; min-height: 48px; cursor: pointer; list-style: none; }
