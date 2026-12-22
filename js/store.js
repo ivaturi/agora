@@ -1,6 +1,6 @@
 // Progress: this browser always, plus a private GitHub gist when a token is set (as in Bora, Fika and Fairbairn).
-// Stored shape: { finished: { "1": "YYYY-MM-DD" }, beaten: { "1": "YYYY-MM-DD" } }, the date each lesson was first finished
-// and each quiz first beaten. The notebook follows from it. Where you left off, in a lesson or a quiz, stays on this device only.
+// Stored shape: { finished: { "1": "YYYY-MM-DD" }, beaten: { "lesson-3.2": "YYYY-MM-DD" } }, the date each lesson was first finished
+// and each quiz first beaten (quizzes.js explains the names; plain numbers are the three quizzes of 0.1). The notebook follows from it. Where you left off, in a lesson or a quiz, stays on this device only.
 const Store = (() => {
   const NS = "agora.";
   const KEY = NS + "progress.v1", PLACE = NS + "place.v1", QUIZ = NS + "quiz.v1", TOKEN = NS + "gist.token", GIST = NS + "gist.id", SYNCED = NS + "synced";
@@ -19,7 +19,7 @@ const Store = (() => {
       for (const [n, date] of Object.entries(dates)) if (!all[kind][n] || date < all[kind][n]) all[kind][n] = date;
     return all;
   }
-  const text = p => JSON.stringify([p.finished, p.beaten].map(dates => Object.entries(dates).sort((x, y) => x[0] - y[0])));
+  const text = p => JSON.stringify([p.finished, p.beaten].map(dates => Object.entries(dates).sort((x, y) => x[0] < y[0] ? -1 : 1)));
 
   // ---- Gist ----
   const token = () => localStorage.getItem(TOKEN);
@@ -77,10 +77,12 @@ const Store = (() => {
       sync().catch(() => {});
     },
     beaten: () => load().beaten,
-    quizPlace(n) { const p = read(QUIZ, {}); return p.quiz === n ? { step: p.step, missed: p.missed } : { step: 0, missed: [] }; },
-    quizLeftAt(n, step, missed) { write(QUIZ, { quiz: n, step, missed }); },
-    beat(n) {
-      write(KEY, merge(load(), { beaten: { [n]: today() } }));
+    // left: the questions still to answer, in order; again: those of them that come back after a wrong tap
+    quizPlace(id) { const p = read(QUIZ, {}); return p.quiz === id && Array.isArray(p.left) ? { left: p.left, again: p.again } : null; },
+    quizLeftAt(id, left, again) { write(QUIZ, { quiz: id, left, again }); },
+    quizDone() { write(QUIZ, {}); },
+    beat(id) {
+      write(KEY, merge(load(), { beaten: { [id]: today() } }));
       sync().catch(() => {});
     },
     async connect(value) {

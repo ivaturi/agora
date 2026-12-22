@@ -1,7 +1,7 @@
 // Home, the list of lessons, the notebook, settings, sync and versions. Lessons are played in lesson.js, quizzes in quiz.js.
 (() => {
   const app = document.getElementById("app"), written = Lessons.list.length;
-  const VERSION = "0.1.0";
+  const VERSION = "0.2.0";
   // GitHub's template link for a token named Agora: gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Agora&description=Keeps+your+Agora+progress+in+a+private+gist&expires_in=none&gists=write";
   const $ = q => app.querySelector(q);
@@ -12,11 +12,11 @@
   const upNext = () => { const f = Store.finished(); return Lessons.list.findIndex((_, i) => !f[i + 1]) + 1; };
 
   function home() {
-    const n = upNext(), started = n && Store.stepIn(n) > 0;
+    const n = upNext(), started = n && Store.stepIn(n) > 0, quiz = Quiz.suggest();
     app.innerHTML = `<div class="stage home"><h1>agora <small>marketplace</small></h1><p class="note">learn how an economy works, five minutes at a time</p>
       ${n ? `<a class="start" href="#lesson-${n}"><small>level 1 · prices</small><b>lesson ${n}</b><span>${started ? "carry on where you left off" : Lessons.list[n - 1].about}</span></a>`
         : `<a class="start" href="#quizzes"><small>level 1 · prices</small><b>out in the world</b><span>The lessons are done. Now try situations they never showed you.</span></a>`}
-      <a class="quiet" href="#lessons">all ${written} lessons</a></div>
+      ${quiz ? `<a class="quiet" href="#quiz-${quiz.id}">quiz on ${quiz.set.name}: ${Quizzes.STEPS[quiz.step - 1]}</a>` : ""}<a class="quiet" href="#lessons">all ${written} lessons</a></div>
       <nav class="bottom quietly"><span><a href="#notebook">notebook</a><a href="#quizzes">quiz</a></span><a href="#settings">settings</a></nav>`;
   }
 
@@ -112,12 +112,12 @@
   }
 
   function route() {
-    const name = location.hash.slice(1), [, kind, number] = name.match(/^(lesson|quiz)-(\d+)$/) || [], n = Number(number);
+    const name = location.hash.slice(1), [, kind, number] = name.match(/^(lesson)-(\d+)$/) || name.match(/^(quiz)-(.+)$/) || [], n = Number(number), quiz = kind === "quiz" && Quizzes.get(number);
     scrollTo(0, 0);
     if (kind === "lesson" && Lessons.list[n - 1]) return Lesson.open(app, n);
-    if (kind === "quiz" && Quizzes.list[n - 1] && !Quiz.locked(n)) return Quiz.open(app, n);
+    if (quiz && (Store.beaten()[quiz.id] || !Quiz.locked(quiz))) return Quiz.open(app, quiz);
     if (kind === "quiz") return location.replace("#quizzes");
-    ({ lessons, notebook, quizzes: () => Quiz.menu(app, when), settings, sync: () => syncScreen(), versions }[name] || home)();
+    ({ lessons, notebook, quizzes: () => Quiz.menu(app), settings, sync: () => syncScreen(), versions }[name] || home)();
   }
   addEventListener("hashchange", route);
   route();

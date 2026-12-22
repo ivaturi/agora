@@ -56,6 +56,8 @@ svg { display: block; width: 100%; fill: none; stroke: currentColor; stroke-widt
 .lab .looking { color: var(--ink); }
 .fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
 .fields button { display: grid; place-items: center; height: 4.4rem; background: #ece4c9; color: #6d5a20; }
+.four { grid-template-columns: repeat(2, 1fr); }
+.four button { height: 5.4rem; align-content: center; gap: .2rem; }
 .fields .cotton { background: #dfe7ec; color: var(--accent); }
 .fields svg { width: 2.2rem; }
 .tally { margin-top: 1rem; }
@@ -83,7 +85,7 @@ svg { display: block; width: 100%; fill: none; stroke: currentColor; stroke-widt
 .price button:not([aria-label]) { width: auto; min-width: 5rem; padding: 0 .4rem; font-size: .85rem; white-space: nowrap; }
 .price:has(button:not([aria-label])) { gap: .5rem; }
 .price button:not([aria-label]) ~ output { min-width: 4rem; }
-.millions { display: grid; grid-template-columns: repeat(8, 1fr); gap: .25rem; margin-top: .3rem; }
+.millions { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: .25rem; margin-top: .3rem; }
 .millions i { display: grid; place-items: center; height: 2.2rem; border: 1px solid var(--rule); font-style: normal; }
 .millions .on { background: #dfe7ec; border-color: transparent; }
 
@@ -113,8 +115,19 @@ svg { display: block; width: 100%; fill: none; stroke: currentColor; stroke-widt
 .lessons a, .lessons div { display: grid; grid-template-columns: 1.4rem minmax(0, 1fr) auto; gap: .5rem; align-items: center; min-height: 44px; }
 .lessons div, .lessons .n { color: var(--soft); }
 .lessons .n { font-size: .85rem; }
-.quizzes small { display: block; text-align: left; font-size: .85rem; line-height: 1.3; color: var(--soft); }
-.quizzes li + li { margin-top: .5rem; }
+/* Quizzes, as in Bora: a line per set, with its three steps */
+.sets { list-style: none; color: var(--soft); }
+.sets li { display: grid; grid-template-columns: 1.4rem minmax(0, 1fr) auto; gap: .5rem; align-items: center; min-height: 48px; line-height: 1.35; }
+.sets .test { margin-bottom: 1.1rem; }
+.sets .now { color: var(--ink); }
+.sets .n { font-size: .85rem; color: var(--soft); }
+.steps { display: flex; margin-right: -.9rem; }
+.steps > * { display: flex; align-items: center; justify-content: center; width: 44px; height: 48px; color: var(--ghost); }
+.steps i { font-style: normal; padding: 0 .2rem .1rem; border-bottom: 1px solid transparent; }
+.steps .now i { border-color: var(--ink); }
+.once:empty { display: none; }
+.steps .past { color: var(--accent); }
+.once { font-size: .85rem; color: var(--soft); }
 .level + .note { margin: 1.6rem 0; }
 .lead { margin-top: 1rem; color: var(--soft); }
 .entry summary { display: grid; grid-template-columns: 1.4rem minmax(0, 1fr) .7rem; gap: .5rem; align-items: center; min-height: 48px; cursor: pointer; list-style: none; }
@@ -170,6 +183,7 @@ button:disabled { color: var(--soft); cursor: default; }
   .paper { font-size: 1.45rem; padding: .7rem 0; }
   .lab { margin-top: .5rem; }
   .fields button { height: 3.2rem; }
+  .four button { height: 4.6rem; }
   .tally { margin-top: .4rem; }
   .tally div { min-height: 2rem; }
   .live { margin-top: .2rem; }
@@ -177,7 +191,8 @@ button:disabled { color: var(--soft); cursor: default; }
   .price button { width: 2.8rem; height: 2.8rem; }
   .caption { margin-top: .3rem; }
   .at-chain .found { min-height: 3rem; }
-  .stack { height: 7.8rem; font-size: .85rem; }
+  .at-chain .tray button { min-height: 41px; }
+  .stack { height: 7rem; margin-top: .4rem; font-size: .85rem; }
   .millions i { height: 1.8rem; }
   .front { margin-top: .4rem; }
   .front button { min-height: 44px; padding: .2rem 0; font-size: .92rem; }

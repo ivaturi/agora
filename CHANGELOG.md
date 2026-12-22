@@ -2,6 +2,26 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the GitHub Release.
 
+## 0.2.0 · Three quizzes for everything (2026-12-22)
+
+**What's new for you**
+
+- Every lesson has three quizzes now: look closely, try things out, then explain. Beating one opens the next.
+- After lesson 3 and lesson 6 there are three more, on everything so far. Three on the whole level come at the end.
+- No points. A question you miss gives you a hint and comes back at the end, until you've answered every one right.
+- New things to experiment with, among them uneven fields, bikes for hire, a printing press, a ferry, and taxis on New Year's Eve.
+- The front page offers the quiz for the lesson you've just finished.
+- These take the place of the two quizzes and the final exam, so quizzes start afresh. Your lessons and notebook are untouched.
+
+**What we're testing**
+
+- Does having to try and explain, straight after a lesson, show you what you hadn't quite understood?
+
+**Known gaps**
+
+- When you explain something aloud, you judge yourself.
+- The questions, like the lessons, were written without the book's text at hand.
+
 ## 0.1.0 · Prices (2026-12-22)
 
 **What's new for you**

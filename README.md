@@ -15,7 +15,8 @@ Run locally: `python3 -m http.server` and open it in a browser. Test after any c
 
 - `js/lessons.js`: the lessons, as data. The test checks that no step uses a term before it has been named.
 - `js/labs.js`: the things you can change and watch. The test checks that they do what the lessons say.
-- `js/lesson.js` plays a lesson. `js/quizzes.js` holds the quizzes; `js/quiz.js` plays and lists them.
+- `js/lesson.js` plays a lesson. `js/lesson-quizzes.js` holds three quizzes per lesson, `js/test-quizzes.js` those after every third lesson and at the end of the level, in the kinds of question from `js/questions.js`. `js/quizzes.js` puts them in order; `js/quiz.js` plays and lists them.
+- For a new version, change the number in `js/app.js`, `index.html` and `CHANGELOG.md`; the test checks that they agree.
 - `js/app.js` has home, the list of lessons, the notebook, settings, sync and versions.
 - `js/store.js`: progress and gist sync.
 

@@ -1,70 +1,101 @@
-// Plays one quiz, and lists them. The questions are drawn and played by lesson.js; only the first try counts,
-// and a wrong tap gets a question back, so guessing is a way to learn.
+// Plays one quiz, and lists them. Picks, chains and labs are drawn and played by lesson.js. A wrong tap gets a question back,
+// and that question returns at the end, until every one has been answered right on the first tap.
 const Quiz = (() => {
-  // Each quiz opens when its lessons are done and the one before it is beaten.
-  function locked(n) {
-    const done = Store.finished(), { after } = Quizzes.list[n - 1];
-    if (Lessons.list.slice(0, after).some((_, i) => !done[i + 1])) return `after lesson ${after}`;
-    return n > 1 && !Store.beaten()[n - 1] ? `beat ${Quizzes.name(n - 1)} first` : "";
+  // The first of a set opens when its lessons are done, the others when the one before is beaten.
+  function locked({ set, step }) {
+    const done = Store.finished(), waits = set.lessons.filter(n => !done[n]);
+    if (waits.length) return `after lesson ${waits.at(-1)}`;
+    return step > 1 && !Store.beaten()[Quizzes.idOf(set, step - 1)] ? `beat ${step - 1} first` : "";
+  }
+  const steps = set => set.steps.map((_, i) => ({ id: Quizzes.idOf(set, i + 1), set, step: i + 1 }));
+  // The next quiz to take in a set, if one is open.
+  const nextIn = set => steps(set).find(q => !Store.beaten()[q.id] && !locked(q));
+
+  // What to try next, for the front page: the lesson you finished last, then any test that's open, then what you skipped.
+  function suggest() {
+    const last = Math.max(0, ...Object.keys(Store.finished()).map(Number));
+    const { list } = Quizzes, rank = s => s.key === `lesson-${last}` ? 0 : s.kind === "lesson" ? 2 : 1;
+    return [...list].sort((a, b) => rank(a) - rank(b)).map(nextIn).find(Boolean);
   }
 
-  function menu(app, when) {
+  function menu(app) {
     const beaten = Store.beaten();
-    const row = ({ about, covers, final }, i) => {
-      const n = i + 1, wait = locked(n);
-      const text = `<span class="n">${final ? "" : n}</span><span>${about}<small>${covers}</small></span><span class="n">${beaten[n] ? when(beaten[n]) : wait || (Store.quizPlace(n).step ? "carry on" : "open")}</span>`;
-      return `<li>${wait ? `<div>${text}</div>` : `<a href="#quiz-${n}">${text}</a>`}</li>`;
+    const mark = q => {
+      const past = beaten[q.id], wait = locked(q), label = `aria-label="${q.set.name}, ${Quizzes.STEPS[q.step - 1]}: ${past ? "beaten" : wait || "open"}"`;
+      return wait && !past ? `<span role="img" ${label}>${q.step}</span>` : `<a class="${past ? "past" : "now"}" href="#quiz-${q.id}" ${label}><i>${q.step}</i></a>`;
     };
+    const row = set => {
+      const all = steps(set), wait = !all.some(q => beaten[q.id]) && locked(all[0]);
+      const name = set.kind === "lesson" ? Lessons.list[set.n - 1].title : set.name;
+      return `<li class="${set.kind} ${wait ? "" : "now"}"><span class="n">${set.kind === "lesson" ? set.n : ""}</span><span>${name}</span>${wait ? `<span class="n">${wait}</span>` : `<span class="steps">${all.map(mark).join("")}</span>`}</li>`;
+    };
+    const all = Quizzes.list.flatMap(steps);
     app.innerHTML = `<header class="top"><span>quiz</span><a href="#home">close</a></header>
-      <section class="level"><h2><span>level 1 · prices</span><small>${Quizzes.list.filter((_, i) => beaten[i + 1]).length} of ${Quizzes.list.length}</small></h2><ol class="lessons quizzes">${Quizzes.list.map(row).join("")}</ol></section>
-      <p class="note">Situations you haven't met, so there's nothing to look up. Get 8 of 10 right on the first try to open the next one.</p>`;
+      <section class="level"><h2><span>level 1 · prices</span><small>${all.filter(q => beaten[q.id]).length} of ${all.length}</small></h2><ul class="sets">${Quizzes.list.map(row).join("")}</ul></section>
+      <p class="note">1 is for looking closely, 2 for trying things out, 3 for explaining. Answer every question right and the next one opens. One you miss comes back at the end.</p>`;
   }
 
-  function open(app, n) {
-    const { questions, final } = Quizzes.list[n - 1], $ = q => app.querySelector(q);
-    const top = `<header class="top"><a href="#quizzes">agora</a><span>level 1 · ${Quizzes.name(n)}</span></header>`;
-    let { step, missed } = Store.quizPlace(n);
-    const miss = () => { if (!missed.includes(step)) missed.push(step); Store.quizLeftAt(n, step, missed); };
-    const go = to => { step = to; Store.quizLeftAt(n, step, missed); step < questions.length ? show() : result(); };
+  const WORDS = ["", "", "", "", "All four", "", "All six", "", "All eight"];
+  function open(app, { id, set, step: part, questions }) {
+    const $ = q => app.querySelector(q), title = `quiz · ${set.name} · ${Quizzes.STEPS[part - 1]}`;
+    const top = `<header class="top"><a href="#quizzes">agora</a><span>${title}</span></header>`;
+    let place = Store.quizPlace(id) || Quizzes.start(questions), missed = false;
+    const onward = () => { place = Quizzes.answer(place, !missed); Store.quizLeftAt(id, place.left, place.again); place.left.length ? show() : result(); };
 
     function show() {
-      const q = questions[step];
-      app.innerHTML = `${top}<div class="ticks" role="img" aria-label="Question ${step + 1} of ${questions.length}">${questions.map((_, i) => `<i class="${i <= step ? "on" : ""}"></i>`).join("")}</div>
-        <div class="stage at-${q.kind}">${q.kind === "explain" ? `<p class="ask">${q.ask}</p><p class="say">Say it aloud first.</p><div class="judge" aria-live="polite"></div>` : Lesson.body(q)}</div>
-        <nav class="bottom"><span></span><button id="next">${q.kind === "explain" ? "I've said it" : "next"}</button></nav>`;
-      const next = $("#next");
-      const hide = () => { next.style.visibility = "hidden"; };
-      const onward = () => { next.textContent = "next"; next.onclick = () => go(step + 1); next.style.visibility = "visible"; };
-      scrollTo(0, 0);
-      if (q.kind !== "explain") {
-        onward();
-        hide();
-        return Lesson.wire(app, q, { ready: onward, miss });
-      }
-      next.onclick = () => {
-        hide();
-        $(".judge").innerHTML = `<p class="say">${q.text}</p><div class="choices"><button id="yes">that's what I said</button><button id="no">not quite</button></div>`;
-        $("#yes").onclick = () => go(step + 1);
-        $("#no").onclick = () => { miss(); $(".judge").innerHTML = `<p class="say">${q.again}</p>`; onward(); };
+      const at = place.left[0], q = questions[at], done = questions.length - place.left.length;
+      missed = false;
+      const again = place.again.includes(at) ? "This one again." : "";
+      const frame = (kind, inside) => {
+        app.innerHTML = `${top}<div class="ticks" role="img" aria-label="${done} of ${questions.length} answered">${questions.map((_, i) => `<i class="${i < done ? "on" : ""}"></i>`).join("")}</div>
+          <div class="stage at-${kind}"><p class="once">${again}</p>${inside}</div>
+          <nav class="bottom"><button class="back" hidden>look again</button><span></span><button id="next">next</button></nav>`;
+        scrollTo(0, 0);
       };
+      const hide = () => { $("#next").style.visibility = "hidden"; };
+      const ready = (text, act) => { const next = $("#next"); next.textContent = text; next.onclick = act; next.style.visibility = "visible"; };
+      const play = q => {
+        frame(q.kind, Lesson.body(q));
+        hide();
+        Lesson.wire(app, q, { ready: () => ready("next", onward), miss: () => { missed = true; } });
+      };
+
+      if (q.kind === "explore") {
+        // The experiment first, then the question about it, with a way back to look once more.
+        const experiment = () => {
+          frame("lab", Lesson.body({ kind: "lab", ask: q.ask }));
+          hide();
+          Lesson.wire(app, { kind: "lab", lab: q.lab, text: "" }, { ready: () => ready("I've seen it", ask) });
+        };
+        const ask = () => { play(q.then); $(".back").hidden = false; $(".back").onclick = experiment; };
+        return experiment();
+      }
+      if (q.kind !== "explain") return play(q);
+
+      frame("explain", `<p class="ask">${q.ask}</p><p class="say">Say it aloud first.</p><div class="judge" aria-live="polite"></div>`);
+      ready("I've said it", () => {
+        hide();
+        $(".stage > .say").remove();
+        $(".judge").innerHTML = `<p class="say">${q.text}</p><div class="choices"><button id="yes">that's what I said</button><button id="no">not quite</button></div>`;
+        $("#yes").onclick = onward;
+        $("#no").onclick = () => { missed = true; $(".judge").innerHTML = `<p class="say">${q.again}</p>`; ready("next", onward); };
+      });
     }
 
     function result() {
-      const right = questions.length - missed.length, need = Quizzes.needed(n), won = right >= need;
-      if (won) Store.beat(n);
-      Store.quizLeftAt(n, 0, []);
-      const wait = won && !final && locked(n + 1);
-      const text = !won ? `It takes ${need} to ${final ? "pass" : "open the next one"}. The ones you missed told you something, so go again while it's fresh.`
-        : final ? "You passed the final exam, on situations nobody had explained to you. Level 2, businesses, is still to be written."
-        : wait ? `You beat it. ${Quizzes.list[n].final ? "The final exam" : "The next one"} opens ${wait}.` : `You beat it, and ${Quizzes.list[n].final ? "the final exam" : Quizzes.name(n + 1)} is open.`;
-      const onward = won && !final && !wait;
-      app.innerHTML = `${top}<div class="stage"><p class="sound">${right} of ${questions.length} on the first try.</p><p class="say">${text}</p></div>
-        <nav class="bottom"><button class="back">all quizzes</button><button id="next">${onward ? "next quiz" : won ? "done" : "try again"}</button></nav>`;
+      Store.beat(id);
+      Store.quizDone();
+      const last = part === set.steps.length;
+      const text = !last ? `Next, ${Quizzes.STEPS[part]}: ${["", "change something, and work out what follows", "something new, and you say why"][part]}.`
+        : set.kind === "final" ? "That was the last quiz of the level. Nobody had explained these situations to you. Level 2, businesses, is still to be written."
+        : set.kind === "test" ? "That's all three. These lessons hold together now." : "That's all three. This lesson is yours.";
+      app.innerHTML = `${top}<div class="stage"><p class="sound">${WORDS[questions.length] || "All of them"}.</p><p class="say">${text}</p></div>
+        <nav class="bottom"><button class="back">all quizzes</button><button id="next">${last ? "done" : `next: ${Quizzes.STEPS[part]}`}</button></nav>`;
       $(".back").onclick = () => { location.hash = "#quizzes"; };
-      $("#next").onclick = () => { if (!won) { step = 0; missed = []; show(); } else location.hash = onward ? `#quiz-${n + 1}` : "#home"; };
+      $("#next").onclick = () => { location.hash = last ? "#home" : `#quiz-${Quizzes.idOf(set, part + 1)}`; };
     }
     show();
   }
 
-  return { menu, open, locked };
+  return { menu, open, locked, suggest };
 })();

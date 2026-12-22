@@ -2,6 +2,12 @@
 
 Tried, learned, next. Newest first.
 
+## 2026-12-22 · Three quizzes for everything
+
+- **Tried:** two quizzes and a final exam, 8 of 10 to pass.
+- **Learned:** Abhi wants them as in Bora, closer to the lesson and climbing in difficulty, with every question answered right and no points.
+- **Next:** 0.2. Watch whether the ones that come back teach something, or only annoy, and which of the three steps feels flat.
+
 ## 2026-12-22 · Checking the reasoning
 
 - **Tried:** three passes over every line before going live, at Abhi's request: the logic, the numbers, then the claims about the real world against their sources.

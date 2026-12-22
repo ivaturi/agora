@@ -26,20 +26,42 @@ list.forEach(({ steps, ideas, paper, book, about, title }, i) => {
   assert.equal(steps.at(-1).paper, list[i + 1] && list[i + 1].paper, `lesson ${i + 1}: looks forward to the next`);
 });
 
-// Quizzes: only words the lessons before them have named, and nudges for every other answer
+// Quizzes: three for each lesson, each third lesson and the level; only words the lessons before them have named
+globalThis.Questions = require("../js/questions.js");
+globalThis.LessonQuizzes = require("../js/lesson-quizzes.js");
+globalThis.TestQuizzes = require("../js/test-quizzes.js");
 const Quizzes = require("../js/quizzes.js");
-Quizzes.list.forEach(({ questions, after, about }, i) => {
-  assert.ok(about && questions.length === 10 && Quizzes.needed(i + 1) === 8, `quiz ${i + 1}`);
-  const known = new Set(list.slice(0, after).flatMap(l => l.ideas.map(x => x[0])));
-  questions.forEach((q, n) => {
-    const at = `quiz ${i + 1}, question ${n + 1} (${q.kind})`;
-    for (const t of TERMS) if (!known.has(t)) assert.ok(!JSON.stringify(q).toLowerCase().includes(t), `${at}: uses "${t}" before it is named`);
-    if (q.kind === "pick") assert.ok(q.others.length && q.others.every(o => o[0] !== q.right && o[1]), at);
-    if (q.kind === "chain") assert.equal(new Set([...q.links, ...q.others].map(l => l[0])).size, q.links.length + q.others.length, at);
-    if (q.kind === "explain") assert.ok(q.text && q.again, at);
-    assert.ok(!/"/.test([q.right, ...(q.others || []).map(o => o[0]), ...(q.links || []).map(l => l[0])].join("")), at);
+assert.deepEqual(Quizzes.list.map(s => s.key), ["lesson-1", "lesson-2", "lesson-3", "test-1", "lesson-4", "lesson-5", "lesson-6", "test-2", "lesson-7", "final-1"]);
+assert.equal(LessonQuizzes.length, list.length);
+const asked = new Set();
+Quizzes.list.forEach(set => {
+  const known = new Set(list.slice(0, set.lessons.at(-1)).flatMap(l => l.ideas.map(x => x[0])));
+  assert.equal(set.steps.length, 3, set.key);
+  set.steps.forEach((questions, k) => {
+    assert.equal(questions.length, { lesson: 4, test: 6, final: 8 }[set.kind], `${set.key}.${k + 1}`);
+    assert.equal(questions.some(q => q.kind === "explore"), k === 1, `${set.key}.${k + 1}: experiments belong in try`);
+    assert.equal(questions.some(q => q.kind === "explain"), k === 2, `${set.key}.${k + 1}: explaining belongs in explain`);
+    questions.forEach((q, n) => {
+      const at = `${set.key}.${k + 1}, question ${n + 1} (${q.kind})`, p = q.kind === "explore" ? q.then : q;
+      assert.ok(!asked.has(q.ask), `${at}: asked before`);
+      asked.add(q.ask);
+      for (const t of TERMS) if (!known.has(t)) assert.ok(!JSON.stringify(q).toLowerCase().includes(t), `${at}: uses "${t}" before it is named`);
+      if (q.kind === "explore") assert.equal(typeof Labs[q.lab], "function", at);
+      if (p.kind === "pick") assert.ok(p.text && p.others.length && p.others.every(o => o.length === 2 && o[0] !== p.right && o[1]), at);
+      if (p.kind === "chain") assert.equal(new Set([...p.links, ...p.others].map(l => l[0])).size, p.links.length + p.others.length, at);
+      if (p.kind === "explain") assert.ok(p.text && p.again, at);
+      assert.ok(!/"/.test([p.right, ...(p.others || []).map(o => o[0]), ...(p.links || []).map(l => l[0])].join("")), at);
+    });
   });
 });
+// A missed question comes back until it's right; nothing else ends a quiz
+let place = Quizzes.start([0, 0, 0]);
+place = Quizzes.answer(place, true);
+place = Quizzes.answer(place, false);
+assert.deepEqual(place, { left: [2, 1], again: [1] });
+place = Quizzes.answer(Quizzes.answer(place, true), false);
+assert.deepEqual(place, { left: [1], again: [1] });
+assert.deepEqual(Quizzes.answer(place, true), { left: [], again: [] });
 
 // Labs do what the lessons say about them
 assert.deepEqual(Labs.village([false, false, false, false, true, true]), { bread: 40, shirts: 20 });
@@ -60,5 +82,31 @@ assert.deepEqual([50, 200].map(Labs.loafCost), [3, 1.5]);
 const total = n => Labs.saved(n).roads + Labs.saved(n).ambulances;
 assert.deepEqual([total(0), total(4)], [31, 52]);
 for (let n = 0; n <= 8; n++) if (n !== 4) assert.ok(total(n) < 52, "half and half saves the most");
-for (const m of [coffee, rent, milk, bread]) for (let p = m.min; p <= m.max; p++) assert.ok(m.have(p) <= m.slots);
-console.log(`${list.length} lessons, ${list.reduce((n, l) => n + l.steps.length, 0)} steps, ${Quizzes.list.length} quizzes, all good`);
+for (const [name, m] of Object.entries(Labs.MARKETS)) for (let p = m.min; p <= m.max; p++) assert.ok(m.have(p) >= 0 && m.have(p) <= m.slots && m.want(p) >= 0 && m.want(p) <= 10, `${name} at ${p}`);
+
+// ... and so do those of the quizzes
+const M = Labs.MARKETS, at = (m, p) => { const { want, have } = Labs.result(M[m], p); return [want, have]; };
+for (const m of ["tickets", "eggsFree", "sandbags", "harvest", "rides"]) for (let p = M[m].min; p <= M[m].max; p++) assert.equal(at(m, p)[0] === at(m, p)[1], p === M[m].goal, `${m}: goes round only at the goal`);
+for (let p = M.apples.min; p < M.apples.max; p++) assert.ok(at("apples", p + 1)[0] < at("apples", p)[0] && at("apples", p + 1)[1] > at("apples", p)[1]);
+assert.deepEqual([at("bikes", 6), at("bikes", 4)], [[5, 5], [7, 3]]);
+assert.ok(at("bikes", 7)[1] > at("bikes", 7)[0], "above 6, bikes stand idle");
+assert.deepEqual([at("eggs", 4), at("eggs", 7)], [[6, 6], [3, 9]]);
+assert.deepEqual([at("sandbags", 3), at("sandbags", 7)], [[10, 3], [7, 7]]);
+assert.deepEqual([at("harvest", 4), at("bread", 7)], [[8, 8], [5, 5]]);
+assert.deepEqual([at("rides", 4), at("rides", 8)], [[10, 2], [6, 6]]);
+assert.deepEqual(Labs.PRESS.sales.map(n => Labs.costOf(Labs.PRESS, n)), [11, 6, 3, 2]);
+assert.deepEqual([50, 100].map(n => Labs.costOf(Labs.FERRY, n)), [8, 5]);
+assert.equal(Labs.mostBread, 21);
+assert.deepEqual([[true, false, true, false], [false, true, false, true]].map(g => 30 - Labs.soil(g).bread), [21, 9]);
+const { STUDY, GARDEN, totalOf, bestOf } = Labs;
+assert.deepEqual([bestOf(STUDY), totalOf(STUDY, 2) - totalOf(STUDY, 3), STUDY.history[2], STUDY.maths[3], STUDY.history[0]], [2, 2, 2, 4, 5]);
+assert.deepEqual([bestOf(GARDEN), bestOf({ ...GARDEN, roses: GARDEN.roses.map(v => v * 2) }), GARDEN.roses[2] * 2, GARDEN.tomatoes[3], GARDEN.tomatoes[0], GARDEN.roses[5]], [2, 3, 4, 3, 8, 0]);
+for (const s of [STUDY, GARDEN]) for (let n = 0; n <= 6; n++) if (n !== bestOf(s)) assert.ok(totalOf(s, n) < totalOf(s, bestOf(s)), "one best");
+
+// One version everywhere, so a phone never mixes old files with new
+const { readFileSync } = await import("node:fs"), file = name => readFileSync(new URL("../" + name, import.meta.url), "utf8");
+const version = file("js/app.js").match(/VERSION = "(.+?)"/)[1], used = [...file("index.html").matchAll(/(?:\.js|\.css)(?:\?v=([\d.]+))?"/g)].map(m => m[1]);
+assert.ok(used.length && used.every(v => v === version), "index.html asks for this version's files");
+assert.equal(file("CHANGELOG.md").match(/^## (\S+)/m)[1], version);
+
+console.log(`${list.length} lessons, ${list.reduce((n, l) => n + l.steps.length, 0)} steps, ${Quizzes.list.length * 3} quizzes, ${asked.size} questions, all good`);

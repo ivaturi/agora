@@ -21,6 +21,16 @@ Knowing the name of something is not the same as knowing it. So every lesson run
 5. **Follow it.** Put causes in order until you reach the headline.
 6. **Explain it.** Say it aloud in plain words, then compare.
 
+## How it tests: the Feynman way too
+
+Three quizzes for every lesson, three after every third lesson on everything so far, and three at the end of a level. Beating one opens the next. *(Abhi, 2026-12-22)*
+
+1. **Look.** Notice what's going on in a small scene.
+2. **Try.** Change something, in an experiment or in your head, and work out what follows.
+3. **Explain.** Say it in your own words, find the hole in somebody else's explanation, or use it somewhere new.
+
+No points: every question has to be answered right. *(Abhi, 2026-12-22)* One you miss gives a hint and comes back at the end. Only lessons open a set; quizzes never hold up the next lesson.
+
 ## Principles
 
 1. See it happen before it has a name.

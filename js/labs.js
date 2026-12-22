@@ -9,7 +9,13 @@ const Labs = (() => {
     person: icon(`<circle cx="12" cy="7" r="4"/><path d="M4 22c0-10 16-10 16 0"/>`),
     cup: icon(`<path d="M4 8h12v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5ZM16 10h2a2.500 2.500 0 0 1 0 5h-2M8 5V3M12 5V3"/>`),
     flat: icon(`<path d="M3 11 12 3l9 8M5 9.500V21h14V9.500M10 21v-6h4v6"/>`),
-    can: icon(`<path d="M9 3h6v3l3 4v11H6V10l3-4ZM6 13h12"/>`)
+    can: icon(`<path d="M9 3h6v3l3 4v11H6V10l3-4ZM6 13h12"/>`),
+    ticket: icon(`<path d="M2 7h20v3a2 2 0 0 0 0 4v3H2v-3a2 2 0 0 0 0-4ZM15 7v10"/>`),
+    apple: icon(`<path d="M12 8c-3-2-8-1-8 5 0 5 4 9 8 7 4 2 8-2 8-7 0-6-5-7-8-5ZM12 8c0-3 1-5 3-6"/>`),
+    bike: icon(`<circle cx="5.500" cy="16" r="4"/><circle cx="18.500" cy="16" r="4"/><path d="M5.500 16 9 8h7l2.500 8M9 8l3 8h-6.500M12 16l4-8M7 8h3M16 8V5h3"/>`),
+    egg: icon(`<path d="M12 3c4 0 7 6 7 11a7 7 0 0 1-14 0c0-5 3-11 7-11Z"/>`),
+    bag: icon(`<path d="M9 7 7 3h10l-2 4M9 7h6c4 3 6 7 6 11 0 2-1 3-3 3H6c-2 0-3-1-3-3 0-4 2-8 6-11Z"/>`),
+    taxi: icon(`<path d="M3 17v-5l3-1 2-4h8l2 4 3 1v5ZM10 7V4h4v3M6 11h12"/><circle cx="7.500" cy="17" r="2"/><circle cx="16.500" cy="17" r="2"/>`)
   };
   const row = (what, count, on, cls = "") => Array.from({ length: count }, (_, i) => `<i class="${i < on ? "on" : ""} ${cls}">${ICON[what]}</i>`).join("");
 
@@ -56,6 +62,32 @@ const Labs = (() => {
     draw();
   }
 
+  // ---- Four fields, not equally good ----
+  // Every field gives the same shirts, so the cheapest ones are those that give the least bread.
+  const SOILS = { bread: [9, 3, 12, 6], shirts: 10, need: 20 };
+  function soil(grows) {
+    const cotton = grows.filter(Boolean).length;
+    return { bread: sum(SOILS.bread.filter((_, i) => !grows[i])), shirts: cotton * SOILS.shirts };
+  }
+  const mostBread = Math.max(...Array.from({ length: 16 }, (_, mix) => soil(SOILS.bread.map((_, i) => !!(mix >> i & 1)))).filter(r => r.shirts >= SOILS.need).map(r => r.bread));
+  function soils(el, done) {
+    const grows = SOILS.bread.map(() => false);
+    el.innerHTML = `<div class="fields four">${grows.map((_, i) => `<button data-field="${i}"></button>`).join("")}</div><p class="live" aria-live="polite"></p>`;
+    const draw = () => {
+      const r = soil(grows);
+      el.querySelectorAll("[data-field]").forEach((b, i) => {
+        const gives = grows[i] ? `${SOILS.shirts} shirts` : `${SOILS.bread[i]} loaves`;
+        b.innerHTML = `${ICON[grows[i] ? "cotton" : "wheat"]}<span>${gives}</span>`;
+        b.classList.toggle("cotton", grows[i]);
+        b.setAttribute("aria-label", `Field ${i + 1}: ${grows[i] ? "cotton" : "wheat"}, ${gives}`);
+      });
+      el.querySelector(".live").textContent = `${r.bread} loaves, ${r.shirts} shirts${r.shirts < SOILS.need ? "" : r.bread < mostBread ? ". Can you keep more bread?" : ". That's the most bread you can keep."}`;
+      if (r.shirts >= SOILS.need && r.bread === mostBread) done();
+    };
+    el.querySelectorAll("[data-field]").forEach((b, i) => b.onclick = () => { grows[i] = !grows[i]; draw(); });
+    draw();
+  }
+
   // ---- A price you can move, the people who want one, and how many there are ----
   // want and have say how many of the ten want one, and how many there are, at each price. `goal` is the price worth stopping at.
   const MARKETS = {
@@ -63,8 +95,17 @@ const Labs = (() => {
     rent: { thing: "flat", one: "flat to let", many: "flats to let", from: 8, min: 4, max: 11, goal: 5, show: p => `${p * 100}`, want: p => Math.min(10, 13 - p), have: p => Math.floor((p + 2) / 2), slots: 6 },
     milk: { thing: "can", one: "can for sale", many: "cans for sale", from: 5, min: 2, max: 9, goal: 8, show: p => `${p}`, want: p => 10 - p, have: p => p, slots: 9 },
     // No price to stop at: `tries` is how many different ones to look at first.
-    bread: { thing: "loaf", one: "loaf", many: "loaves", from: 4, min: 2, max: 10, tries: 4, show: p => `${p}`, want: p => 12 - p, have: p => Math.min(6, 2 + Math.floor(p / 2)), slots: 6 }
+    bread: { thing: "loaf", one: "loaf", many: "loaves", from: 4, min: 2, max: 10, tries: 4, show: p => `${p}`, want: p => 12 - p, have: p => Math.min(6, 2 + Math.floor(p / 2)), slots: 6 },
+    // For the quizzes
+    tickets: { thing: "ticket", one: "ticket", many: "tickets", from: 3, min: 2, max: 10, goal: 8, show: p => `${p}`, want: p => Math.min(10, 12 - p), have: () => 4, slots: 4 },
+    apples: { thing: "apple", one: "basket of apples", many: "baskets of apples", from: 3, min: 2, max: 9, tries: 4, show: p => `${p}`, want: p => 11 - p, have: p => p - 1, slots: 8 },
+    bikes: { thing: "bike", one: "bike for hire", many: "bikes for hire", from: 6, min: 3, max: 8, goal: 4, show: p => `${p}`, want: p => 11 - p, have: p => p - 1, slots: 7 },
+    eggs: { thing: "egg", one: "box of eggs for sale", many: "boxes of eggs for sale", from: 4, min: 2, max: 7, goal: 7, show: p => `${p}`, want: p => 10 - p, have: p => p + 2, slots: 9 },
+    sandbags: { thing: "bag", one: "load of sandbags", many: "loads of sandbags", from: 3, min: 3, max: 8, goal: 7, show: p => `${p}`, want: p => Math.min(10, 14 - p), have: p => p, slots: 8 },
+    harvest: { thing: "loaf", one: "loaf", many: "loaves", from: 8, min: 2, max: 10, goal: 4, show: p => `${p}`, want: p => 12 - p, have: () => 8, slots: 8 },
+    rides: { thing: "taxi", one: "ride", many: "rides", from: 4, min: 4, max: 9, goal: 8, show: p => `${p}`, want: p => Math.min(10, 14 - p), have: p => p - 2, slots: 7 }
   };
+  MARKETS.eggsFree = { ...MARKETS.eggs, from: 7, goal: 4 };
   function result(m, p) {
     const want = m.want(p), have = m.have(p), served = Math.min(want, have);
     return { want, have, served, without: want - served, over: have - served };
@@ -91,59 +132,73 @@ const Labs = (() => {
     };
   }
 
-  // ---- What a loaf has to cost, by how many share the rent ----
-  const SHOP = { loaf: 1, daily: 100, sales: [25, 50, 100, 200] };
-  const loafCost = sold => SHOP.loaf + SHOP.daily / sold;
+  // ---- What one has to cost, by how many share a cost that stays the same ----
+  // `daily` is that cost, `loaf` what each one costs by itself; done at the last of `sales`. `scale` is how many rem tall a share of 1 is.
+  const SHOP = { loaf: 1, daily: 100, sales: [25, 50, 100, 200], from: 1, scale: 2.1, less: "Fewer customers", more: "More customers", caption: "loaves sold a day", share: "rent and wages", each: "to the bakery", one: "a loaf" };
+  const PRESS = { loaf: 1, daily: 1000, sales: [100, 200, 500, 1000], from: 0, scale: .8, less: "Fewer copies", more: "More copies", caption: "copies printed", share: "for setting up", each: "for paper and ink", one: "a copy" };
+  const FERRY = { loaf: 2, daily: 300, sales: [10, 25, 50, 100], from: 0, scale: .27, less: "Fewer passengers", more: "More passengers", caption: "passengers on a trip", share: "for the trip", each: "for each passenger", one: "a ticket" };
+  const costOf = (s, sold) => s.loaf + s.daily / sold;
+  const loafCost = sold => costOf(SHOP, sold);
   const money = n => n.toFixed(2).replace(".00", "");
-  function shop(el, done) {
-    let at = 1;
-    el.innerHTML = `${stepper("Fewer customers", "More customers")}<p class="caption">loaves sold a day</p>
+  const spread = s => (el, done) => {
+    let at = s.from;
+    el.innerHTML = `${stepper(s.less, s.more)}<p class="caption">${s.caption}</p>
       <div class="stack"><i class="rent"></i><i class="loaf"></i></div><p class="live" aria-live="polite"></p>`;
     const draw = () => {
-      const sold = SHOP.sales[at], share = SHOP.daily / sold;
+      const sold = s.sales[at], share = s.daily / sold;
       el.querySelector("output").textContent = sold;
-      el.querySelector(".rent").style.height = `${share * 2.1}rem`;
-      el.querySelector(".rent").textContent = `${money(share)} rent and wages`;
-      el.querySelector(".loaf").textContent = `${SHOP.loaf} to the bakery`;
-      el.querySelector(".live").textContent = `a loaf has to cost ${money(loafCost(sold))}`;
-      limits(el, at === 0, at === SHOP.sales.length - 1);
+      el.querySelector(".rent").style.height = `${share * s.scale}rem`;
+      el.querySelector(".rent").textContent = `${money(share)} ${s.share}`;
+      el.querySelector(".loaf").textContent = `${s.loaf} ${s.each}`;
+      el.querySelector(".live").textContent = `${s.one} has to cost ${money(costOf(s, sold))}`;
+      limits(el, at === 0, at === s.sales.length - 1);
     };
-    el.querySelectorAll("[data-by]").forEach(b => b.onclick = () => { at += Number(b.dataset.by); draw(); if (SHOP.sales[at] === 200) done(); });
+    el.querySelectorAll("[data-by]").forEach(b => b.onclick = () => { at += Number(b.dataset.by); draw(); if (at === s.sales.length - 1) done(); });
     draw();
-  }
+  };
 
-  // ---- Eight million, two ways to save lives ----
-  const LIVES = { millions: 8, roads: [10, 8, 6, 4, 2, 1, 0, 0], ambulances: [9, 7, 5, 3, 1, 0, 0, 0] };
-  const sum = list => list.reduce((a, b) => a + b, 0);
-  const saved = toAmbulances => ({ roads: sum(LIVES.roads.slice(0, LIVES.millions - toAmbulances)), ambulances: sum(LIVES.ambulances.slice(0, toAmbulances)) });
-  function lives(el, done) {
+  // ---- So many millions, hours or buckets, and two ways to use them ----
+  // What the first, second and every next one adds, in each use. It all starts on the first use.
+  const LIVES = { millions: 8, uses: ["roads", "ambulances"], roads: [10, 8, 6, 4, 2, 1, 0, 0], ambulances: [9, 7, 5, 3, 1, 0, 0, 0],
+    caption: "lives saved", hint: "each square is a million, and the lives it saves", says: (n, use, got) => `${n} million on ${use}: ${got} lives` };
+  const STUDY = { millions: 6, uses: ["maths", "history"], maths: [12, 9, 6, 4, 2, 1], history: [5, 3, 2, 1, 0, 0],
+    caption: "points", hint: "each square is an hour, and the points it adds", says: (n, use, got) => `${n} ${n === 1 ? "hour" : "hours"} of ${use}: ${got} points` };
+  const GARDEN = { millions: 6, uses: ["tomatoes", "roses"], tomatoes: [8, 6, 4, 3, 1, 0], roses: [7, 5, 2, 0, 0, 0],
+    caption: "earned in all", hint: "each square is a bucket, and what it earns", says: (n, use, got) => `${n} ${n === 1 ? "bucket" : "buckets"} on ${use}: earns ${got}` };
+  function sum(list) { return list.reduce((a, b) => a + b, 0); }
+  const splitOf = (s, moved) => { const [a, b] = s.uses; return { [a]: sum(s[a].slice(0, s.millions - moved)), [b]: sum(s[b].slice(0, moved)) }; };
+  const totalOf = (s, moved) => sum(Object.values(splitOf(s, moved)));
+  const saved = moved => splitOf(LIVES, moved);
+  const bestOf = s => Array.from({ length: s.millions + 1 }, (_, i) => i).reduce((best, i) => totalOf(s, i) > totalOf(s, best) ? i : best, 0);
+  const split = s => (el, done) => {
     let moved = 0;
-    const seen = new Set([0]);
-    const bars = (kind, n) => LIVES[kind].map((v, i) => `<i class="${i < n ? "on" : ""}"><span>${v}</span></i>`).join("");
-    el.innerHTML = `<div class="price"><button data-by="-1">to roads</button><output aria-live="polite"></output><button data-by="1">to ambulances</button></div><p class="caption">lives saved</p>
-      ${["roads", "ambulances"].map(k => `<p class="caption" data-cap="${k}"></p><div class="millions" data-row="${k}"></div>`).join("")}<p class="live" aria-live="polite"></p>`;
+    const seen = new Set([0]), best = bestOf(s), [a, b] = s.uses;
+    const bars = (use, n) => s[use].map((v, i) => `<i class="${i < n ? "on" : ""}"><span>${v}</span></i>`).join("");
+    el.innerHTML = `<div class="price"><button data-by="-1">to ${a}</button><output aria-live="polite"></output><button data-by="1">to ${b}</button></div><p class="caption">${s.caption}</p>
+      ${s.uses.map(use => `<p class="caption" data-cap="${use}"></p><div class="millions" style="--n:${s.millions}" data-row="${use}"></div>`).join("")}<p class="live" aria-live="polite"></p>`;
     const draw = change => {
-      const s = saved(moved), n = { roads: LIVES.millions - moved, ambulances: moved };
-      el.querySelector("output").textContent = s.roads + s.ambulances;
-      for (const k of ["roads", "ambulances"]) {
-        el.querySelector(`[data-row=${k}]`).innerHTML = bars(k, n[k]);
-        el.querySelector(`[data-cap=${k}]`).textContent = `${n[k]} million on ${k}: ${s[k]} lives`;
+      const got = splitOf(s, moved), n = { [a]: s.millions - moved, [b]: moved };
+      el.querySelector("output").textContent = totalOf(s, moved);
+      for (const use of s.uses) {
+        el.querySelector(`[data-row=${use}]`).innerHTML = bars(use, n[use]);
+        el.querySelector(`[data-cap=${use}]`).textContent = s.says(n[use], use, got[use]);
       }
-      el.querySelector(".live").textContent = change === undefined ? "each square is a million, and the lives it saves" : change ? `that move: ${change > 0 ? "+" : "−"}${Math.abs(change)}` : "that move changed nothing";
-      limits(el, moved === 0, moved === LIVES.millions);
+      el.querySelector(".live").textContent = change === undefined ? s.hint : change ? `that move: ${change > 0 ? "+" : "−"}${Math.abs(change)}` : "that move changed nothing";
+      limits(el, moved === 0, moved === s.millions);
     };
     // You've found the top once you've been there and seen both sides of it.
-    el.querySelectorAll("[data-by]").forEach(b => b.onclick = () => {
-      const total = () => { const s = saved(moved); return s.roads + s.ambulances; }, before = total();
-      moved += Number(b.dataset.by);
+    el.querySelectorAll("[data-by]").forEach(x => x.onclick = () => {
+      const before = totalOf(s, moved);
+      moved += Number(x.dataset.by);
       seen.add(moved);
-      draw(total() - before);
-      if ([3, 4, 5].every(x => seen.has(x))) done();
+      draw(totalOf(s, moved) - before);
+      if ([best - 1, best, best + 1].every(i => seen.has(i))) done();
     });
     draw();
-  }
+  };
 
-  return { fields, coffee: market(MARKETS.coffee), rent: market(MARKETS.rent), milk: market(MARKETS.milk), bread: market(MARKETS.bread), shop, lives,
-    MARKETS, FIELDS, village, result, SHOP, loafCost, LIVES, saved };
+  const markets = Object.fromEntries(Object.entries(MARKETS).map(([name, m]) => [name, market(m)]));
+  return { ...markets, fields, soils, shop: spread(SHOP), press: spread(PRESS), ferry: spread(FERRY), lives: split(LIVES), study: split(STUDY), garden: split(GARDEN),
+    MARKETS, FIELDS, SOILS, village, soil, mostBread, result, SHOP, PRESS, FERRY, costOf, loafCost, LIVES, STUDY, GARDEN, splitOf, totalOf, bestOf, saved };
 })();
 if (typeof module !== "undefined") module.exports = Labs;
