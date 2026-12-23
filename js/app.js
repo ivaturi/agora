@@ -1,7 +1,7 @@
 // Home, the list of lessons, the notebook, settings, sync and versions. Lessons are played in lesson.js, quizzes in quiz.js.
 (() => {
   const app = document.getElementById("app"), written = Lessons.list.length;
-  const VERSION = "0.2.3";
+  const VERSION = "0.2.4";
   // GitHub's template link for a token named Agora: gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Agora&description=Keeps+your+Agora+progress+in+a+private+gist&expires_in=none&gists=write";
   const $ = q => app.querySelector(q);
@@ -58,6 +58,8 @@
       ${row("#sync", "private gist on github", Store.hasToken() ? "on" : "off")}
       <p class="section">version</p>
       ${row("#versions", `agora ${VERSION}`, "history")}
+      <p class="section">more apps</p>
+      ${row("/", "launchpad", "open")}
       <p class="section">sources</p>
       <p class="small-print">The course follows the order of Basic Economics by Thomas Sowell, in Agora's own words. It isn't connected with the author or the publisher. </p>
       <p class="small-print">The headlines and the numbers in the experiments are made up, to show which way things move. Where a lesson speaks of a real study, the notebook links to it.</p>
