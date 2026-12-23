@@ -169,6 +169,8 @@ svg { display: block; width: 100%; fill: none; stroke: currentColor; stroke-widt
 .rows { list-style: none; }
 .rows li { border-bottom: 1px solid var(--rule); }
 .rows a, .rows button { display: flex; align-items: baseline; gap: 1rem; width: 100%; padding: .8rem 0; font-size: 1.05rem; text-align: left; }
+.keep { margin-top: 1.4rem; }
+.keep small { display: block; margin-top: .1rem; font-size: .9rem; color: var(--soft); }
 .right-note { margin-left: auto; font-size: .9rem; color: var(--soft); }
 .small-print { margin-top: .6rem; font-size: .85rem; line-height: 1.6; color: var(--soft); }
 .small-print a { text-decoration-color: var(--faint); }

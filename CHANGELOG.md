@@ -2,6 +2,22 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the GitHub Release.
 
+## 0.2.3 · Keep here, or keep saved (2026-12-23)
+
+**What's new for you**
+
+- When you connect a token and this device has progress that isn't in your gist, Agora asks which to keep: what's here, or what's saved. Before, it added the two together.
+- After "disconnect all" on the launchpad, connecting Agora by itself brings your own progress back first.
+
+**What we're testing**
+
+- Is it clear what each choice does?
+
+**Known gaps**
+
+- After "keep what's here", another connected device that still has the old progress adds it back when it next syncs.
+- Checked in a simulated phone only, with a made-up GitHub.
+
 ## 0.2.2 · Where the flats go (2026-12-23)
 
 **What's new for you**
