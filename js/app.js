@@ -1,7 +1,7 @@
 // Home, the list of lessons, the notebook, settings, sync and versions. Lessons are played in lesson.js, quizzes in quiz.js.
 (() => {
   const app = document.getElementById("app"), written = Lessons.list.length;
-  const VERSION = "0.2.5";
+  const VERSION = "0.3.0";
   // GitHub's template link for a token named Agora: gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Agora&description=Keeps+your+Agora+progress+in+a+private+gist&expires_in=none&gists=write";
   const $ = q => app.querySelector(q);
@@ -11,13 +11,16 @@
   const top = title => `<header class="top"><span>${title}</span><a href="#home">close</a></header>`;
   const upNext = () => { const f = Store.finished(); return Lessons.list.findIndex((_, i) => !f[i + 1]) + 1; };
 
+  const SUN = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M19.2 12.0L21.6 12.0M17.1 17.1L18.8 18.8M12.0 19.2L12.0 21.6M6.9 17.1L5.2 18.8M4.8 12.0L2.4 12.0M6.9 6.9L5.2 5.2M12.0 4.8L12.0 2.4M17.1 6.9L18.8 5.2"/></svg>`;
   function home() {
     const n = upNext(), started = n && Store.stepIn(n) > 0, quiz = Quiz.suggest();
-    app.innerHTML = `<div class="stage home"><h1>agora <small>marketplace</small></h1><p class="note">learn how an economy works, five minutes at a time</p>
+    app.innerHTML = `<header class="top"><button id="mode" role="switch" aria-checked="${AgoraTheme.dark()}" aria-label="dark mode">${SUN}</button></header>
+      <div class="stage home"><h1>agora <small>marketplace</small></h1><p class="note">learn how an economy works, five minutes at a time</p>
       ${n ? `<a class="start" href="#lesson-${n}"><small>level 1 · prices</small><b>lesson ${n}</b><span>${started ? "carry on where you left off" : Lessons.list[n - 1].about}</span></a>`
         : `<a class="start" href="#quizzes"><small>level 1 · prices</small><b>out in the world</b><span>The lessons are done. Now try situations they never showed you.</span></a>`}
       ${quiz ? `<a class="quiet" href="#quiz-${quiz.id}">${quiz.set.kind === "lesson" ? "quiz on " : ""}${quiz.set.name}: ${Quizzes.STEPS[quiz.step - 1]}</a>` : ""}<a class="quiet" href="#lessons">all ${written} lessons</a></div>
       <nav class="bottom quietly"><span><a href="#notebook">notebook</a><a href="#quizzes">quiz</a></span><a href="#settings">settings</a></nav>`;
+    $("#mode").onclick = AgoraTheme.toggle;
   }
 
   function lessons() {
@@ -50,10 +53,22 @@
     return `That didn't work (${e.message}).`;
   }
 
+  // Theme: the launchpad's, or one of Agora's own (js/theme.js). Hidden where the themes can't be loaded.
+  function themeRows() {
+    if (!AgoraTheme.available) return "";
+    const row = (id, name, note) => {
+      const on = (id || null) === AgoraTheme.own();
+      return `<li><button role="radio" aria-checked="${on}" data-theme-pick="${id}"><span><b>${name}</b>${note ? `<small>${note}</small>` : ""}</span>${on ? `<span class="right-note">in use</span>` : ""}</button></li>`;
+    };
+    return `<p class="section">theme</p>
+      <ul class="rows themes" role="radiogroup" aria-label="theme">${row("", "same as launchpad", "follows the theme you pick there")}${AgoraTheme.THEMES.map(x => row(x, x)).join("")}</ul>`;
+  }
+
   // Settings, sync and versions are laid out as in Bora and Fika: a small label, then rows that open.
   function settings() {
     const row = (to, text, note) => `<ul class="rows"><li><a href="${to}"><span>${text}</span><span class="right-note">${note} &nbsp;→</span></a></li></ul>`;
     app.innerHTML = `${top("settings")}
+      ${themeRows()}
       <p class="section">sync</p>
       ${row("#sync", "private gist on github", Store.hasToken() ? "on" : "off")}
       <p class="section">version</p>
@@ -65,6 +80,11 @@
       <p class="small-print">The headlines and the numbers in the experiments are made up, to show which way things move. Where a lesson speaks of a real study, the notebook links to it.</p>
       <p class="small-print">The <a href="https://github.com/ivaturi/agora" target="_blank" rel="noopener">code</a> is MIT licensed. The typeface is <a href="fonts/Inter-OFL.txt">Inter</a> (SIL Open Font License).</p>
       <p class="small-print faint">Nothing you do here is counted, or sent anywhere except to your own gist.</p>`;
+    app.querySelectorAll("[data-theme-pick]").forEach(b => b.onclick = () => {
+      AgoraTheme.pick(b.dataset.themePick || null);
+      settings();
+      $(`[data-theme-pick="${b.dataset.themePick}"]`).focus({ preventScroll: true });
+    });
   }
 
   function syncScreen(message = "") {

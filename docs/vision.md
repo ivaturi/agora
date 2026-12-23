@@ -45,7 +45,7 @@ No points: every question has to be answered right. *(Abhi, 2026-12-22)* One you
 10. Our own words. No text is copied from the book.
 11. Static site; progress in this browser and a private gist. "That's always a must." *(Abhi, 2026-12-22)*
 
-**Look.** The family one: off-white paper, ink, light type, one thing in focus. The accent is a quiet blue.
+**Look.** The family one: off-white paper, ink, light type, one thing in focus. The accent is a quiet blue, in every theme.
 
 ## Persona
 

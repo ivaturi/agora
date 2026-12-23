@@ -9,7 +9,7 @@ Live at https://ivaturi.github.io/agora/. Static site: plain JS, no build step, 
 - [Ideas parking lot](docs/ideas.md)
 - [Changelog](CHANGELOG.md)
 
-Run locally: `python3 -m http.server` and open it in a browser. Test after any change: `node tools/test.mjs`.
+Run locally: `python3 -m http.server` and open it in a browser. The themes come from `/themes.css` on the launchpad's site (repo `ivaturi.github.io`); without it, Agora shows its built-in simple look. Test after any change: `node tools/test.mjs`.
 
 ## How it's put together
 
@@ -19,6 +19,7 @@ Run locally: `python3 -m http.server` and open it in a browser. Test after any c
 - For a new version, change the number in `js/app.js`, `index.html` and `CHANGELOG.md`; the test checks that they agree.
 - `js/app.js` has home, the list of lessons, the notebook, settings, sync and versions.
 - `js/store.js`: progress and gist sync.
+- `js/theme.js`: the theme and light or dark, the launchpad's or Agora's own.
 
 A push to `main` runs the test and deploys.
 
