@@ -1,7 +1,7 @@
 // Home, the list of lessons, the notebook, settings, sync and versions. Lessons are played in lesson.js, quizzes in quiz.js.
 (() => {
   const app = document.getElementById("app"), written = Lessons.list.length;
-  const VERSION = "0.3.0";
+  const VERSION = "0.4.0";
   // GitHub's template link for a token named Agora: gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Agora&description=Keeps+your+Agora+progress+in+a+private+gist&expires_in=none&gists=write";
   const $ = q => app.querySelector(q);
@@ -53,38 +53,33 @@
     return `That didn't work (${e.message}).`;
   }
 
+  // Settings, laid out as in every app: theme, sync and launchpad; what only Agora has; version and sources. The look is /settings.css, on the launchpad's site.
+  const row = (to, text, note = "") => `<a class="s-row" href="${to}"><span>${text}</span><span class="s-note">${note} &nbsp;→</span></a>`;
   // Theme: the launchpad's, or one of Agora's own (js/theme.js). Hidden where the themes can't be loaded.
+  const THEME_NOTES = { autumn: "maple in light, bonfire in dark", ocean: "shore in light, deep in dark", simple: "the first look, in light or dark" };
   function themeRows() {
     if (!AgoraTheme.available) return "";
-    const row = (id, name, note) => {
-      const on = (id || null) === AgoraTheme.own();
-      return `<li><button role="radio" aria-checked="${on}" data-theme-pick="${id}"><span><b>${name}</b>${note ? `<small>${note}</small>` : ""}</span>${on ? `<span class="right-note">in use</span>` : ""}</button></li>`;
-    };
-    return `<p class="section">theme</p>
-      <ul class="rows themes" role="radiogroup" aria-label="theme">${row("", "same as launchpad", "follows the theme you pick there")}${AgoraTheme.THEMES.map(x => row(x, x)).join("")}</ul>`;
+    const choice = (id, name, note) => `<button class="s-row s-${id}" role="radio" aria-checked="${(id || null) === AgoraTheme.own()}" data-theme-pick="${id}"><span><b>${name}</b> <em>in use</em><small>${note}</small></span>${id ? `<i aria-hidden="true"></i>` : ""}</button>`;
+    return `<p class="s-label">theme</p>
+      <div role="radiogroup" aria-label="theme">${choice("", "same as launchpad", "follows the theme you pick there")}${AgoraTheme.THEMES.map(x => choice(x, x, THEME_NOTES[x])).join("")}</div>`;
   }
-
-  // Settings, sync and versions are laid out as in Bora and Fika: a small label, then rows that open.
   function settings() {
-    const row = (to, text, note) => `<ul class="rows"><li><a href="${to}"><span>${text}</span><span class="right-note">${note} &nbsp;→</span></a></li></ul>`;
-    app.innerHTML = `${top("settings")}
+    app.innerHTML = `<div class="settings">${top("settings")}
       ${themeRows()}
-      <p class="section">sync</p>
-      ${row("#sync", "private gist on github", Store.hasToken() ? "on" : "off")}
-      <p class="section">version</p>
-      ${row("#versions", `agora ${VERSION}`, "history")}
-      <p class="section">more apps</p>
-      ${row("/", "launchpad", "open")}
-      <p class="section">sources</p>
-      <p class="small-print">The course follows the order of Basic Economics by Thomas Sowell, in Agora's own words. It isn't connected with the author or the publisher. </p>
-      <p class="small-print">The headlines and the numbers in the experiments are made up, to show which way things move. Where a lesson speaks of a real study, the notebook links to it.</p>
-      <p class="small-print">The <a href="https://github.com/ivaturi/agora" target="_blank" rel="noopener">code</a> is MIT licensed. The typeface is <a href="fonts/Inter-OFL.txt">Inter</a> (SIL Open Font License).</p>
-      <p class="small-print faint">Nothing you do here is counted, or sent anywhere except to your own gist.</p>`;
+      <div class="s-group">${row("#sync", "github sync", Store.hasToken() ? "connected" : "not connected")}${row("/", "launchpad", "your other apps")}</div>
+      <div class="s-group">${row("#versions", `agora ${VERSION}`, "release notes")}${row("#sources", "sources")}</div></div>`;
     app.querySelectorAll("[data-theme-pick]").forEach(b => b.onclick = () => {
       AgoraTheme.pick(b.dataset.themePick || null);
       settings();
       $(`[data-theme-pick="${b.dataset.themePick}"]`).focus({ preventScroll: true });
     });
+  }
+  function sources() {
+    app.innerHTML = `<div class="settings"><header class="top"><span>sources</span>${close("#settings")}</header>
+      <p class="s-print">The course follows the order of Basic Economics by Thomas Sowell, in Agora's own words. It isn't connected with the author or the publisher. </p>
+      <p class="s-print">The headlines and the numbers in the experiments are made up, to show which way things move. Where a lesson speaks of a real study, the notebook links to it.</p>
+      <p class="s-print">The <a href="https://github.com/ivaturi/agora" target="_blank" rel="noopener">code</a> is MIT licensed. The typeface is <a href="fonts/Inter-OFL.txt">Inter</a> (SIL Open Font License).</p>
+      <p class="s-print">Nothing you do here is counted, or sent anywhere except to your own gist.</p></div>`;
   }
 
   function syncScreen(message = "") {
@@ -157,7 +152,7 @@
     if (kind === "lesson" && Lessons.list[n - 1]) return Lesson.open(app, n);
     if (quiz && (Store.beaten()[quiz.id] || !Quiz.locked(quiz))) return Quiz.open(app, quiz);
     if (kind === "quiz") return location.replace("#quizzes");
-    ({ lessons, notebook, quizzes: () => Quiz.menu(app), settings, sync: () => syncScreen(), versions }[name] || home)();
+    ({ lessons, notebook, quizzes: () => Quiz.menu(app), settings, sync: () => syncScreen(), versions, sources }[name] || home)();
   }
   addEventListener("hashchange", route);
   route();
