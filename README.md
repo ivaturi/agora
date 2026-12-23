@@ -19,7 +19,7 @@ Run locally: `python3 -m http.server` and open it in a browser. The themes come 
 - For a new version, change the number in `js/app.js`, `index.html` and `CHANGELOG.md`; the test checks that they agree.
 - `js/app.js` has home, the list of lessons, the notebook, settings, sync and versions.
 - `js/store.js`: progress and gist sync.
-- `js/theme.js`: the theme and light or dark, the launchpad's or Agora's own.
+- `js/theme.js`: the theme, the typeface and light or dark, the launchpad's or Agora's own.
 
 A push to `main` runs the test and deploys.
 

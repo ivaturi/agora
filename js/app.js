@@ -1,7 +1,7 @@
 // Home, the list of lessons, the notebook, settings, sync and versions. Lessons are played in lesson.js, quizzes in quiz.js.
 (() => {
   const app = document.getElementById("app"), written = Lessons.list.length;
-  const VERSION = "0.4.0";
+  const VERSION = "0.5.0";
   // GitHub's template link for a token named Agora: gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Agora&description=Keeps+your+Agora+progress+in+a+private+gist&expires_in=none&gists=write";
   const $ = q => app.querySelector(q);
@@ -56,29 +56,35 @@
   // Settings, laid out as in every app: theme, sync and launchpad; what only Agora has; version and sources. The look is /settings.css, on the launchpad's site.
   const row = (to, text, note = "") => `<a class="s-row" href="${to}"><span>${text}</span><span class="s-note">${note} &nbsp;→</span></a>`;
   // Theme: the launchpad's, or one of Agora's own (js/theme.js). Hidden where the themes can't be loaded.
-  const THEME_NOTES = { autumn: "maple in light, bonfire in dark", ocean: "shore in light, deep in dark", simple: "the first look, in light or dark" };
+  const THEME_NOTES = { autumn: "maple in light, bonfire in dark", ocean: "shore in light, deep in dark", simple: "plain paper, in light or dark" };
+  const FACE_NOTES = { lora: "a soft serif", space: "a crisp sans" };
   function themeRows() {
     if (!AgoraTheme.available) return "";
     const choice = (id, name, note) => `<button class="s-row s-${id}" role="radio" aria-checked="${(id || null) === AgoraTheme.own()}" data-theme-pick="${id}"><span><b>${name}</b> <em>in use</em><small>${note}</small></span>${id ? `<i aria-hidden="true"></i>` : ""}</button>`;
+    const face = (id, name, note) => `<button class="s-row s-${id}" role="radio" aria-checked="${(id || null) === AgoraTheme.ownFont()}" data-font-pick="${id}"><span><b>${name}</b> <em>in use</em><small>${note}</small></span></button>`;
     return `<p class="s-label">theme</p>
-      <div role="radiogroup" aria-label="theme">${choice("", "same as launchpad", "follows the theme you pick there")}${AgoraTheme.THEMES.map(x => choice(x, x, THEME_NOTES[x])).join("")}</div>`;
+      <div role="radiogroup" aria-label="theme">${choice("", "same as launchpad", "follows the theme you pick there")}${AgoraTheme.THEMES.map(x => choice(x, x, THEME_NOTES[x])).join("")}</div>
+      <p class="s-label">typeface</p>
+      <div role="radiogroup" aria-label="typeface">${face("", "same as launchpad", "follows the typeface you pick there")}${AgoraTheme.FONTS.map(x => face(x, x, FACE_NOTES[x])).join("")}</div>`;
   }
   function settings() {
     app.innerHTML = `<div class="settings">${top("settings")}
       ${themeRows()}
       <div class="s-group">${row("#sync", "github sync", Store.hasToken() ? "connected" : "not connected")}${row("/", "launchpad", "your other apps")}</div>
       <div class="s-group">${row("#versions", `agora ${VERSION}`, "release notes")}${row("#sources", "sources")}</div></div>`;
-    app.querySelectorAll("[data-theme-pick]").forEach(b => b.onclick = () => {
-      AgoraTheme.pick(b.dataset.themePick || null);
+    app.querySelectorAll("[data-theme-pick], [data-font-pick]").forEach(b => b.onclick = () => {
+      const y = scrollY, kind = "themePick" in b.dataset ? "theme" : "font", id = b.dataset[kind + "Pick"];
+      if (kind === "theme") AgoraTheme.pick(id || null); else AgoraTheme.pickFont(id || null);
       settings();
-      $(`[data-theme-pick="${b.dataset.themePick}"]`).focus({ preventScroll: true });
+      scrollTo(0, y);
+      $(`[data-${kind}-pick="${id}"]`).focus({ preventScroll: true });
     });
   }
   function sources() {
     app.innerHTML = `<div class="settings"><header class="top"><span>sources</span>${close("#settings")}</header>
       <p class="s-print">The course follows the order of Basic Economics by Thomas Sowell, in Agora's own words. It isn't connected with the author or the publisher. </p>
       <p class="s-print">The headlines and the numbers in the experiments are made up, to show which way things move. Where a lesson speaks of a real study, the notebook links to it.</p>
-      <p class="s-print">The <a href="https://github.com/ivaturi/agora" target="_blank" rel="noopener">code</a> is MIT licensed. The typeface is <a href="fonts/Inter-OFL.txt">Inter</a> (SIL Open Font License).</p>
+      <p class="s-print">The <a href="https://github.com/ivaturi/agora" target="_blank" rel="noopener">code</a> is MIT licensed. The typefaces are <a href="/fonts/Lora-OFL.txt">Lora</a>, <a href="/fonts/SpaceGrotesk-OFL.txt">Space Grotesk</a> and <a href="fonts/Inter-OFL.txt">Inter</a> (SIL Open Font License).</p>
       <p class="s-print">Nothing you do here is counted, or sent anywhere except to your own gist.</p></div>`;
   }
 
