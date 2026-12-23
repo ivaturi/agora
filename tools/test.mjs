@@ -81,6 +81,8 @@ assert.deepEqual(Labs.result(coffee, 3), { want: 10, have: 5, served: 5, without
 assert.deepEqual(Labs.result(coffee, 8), { want: 5, have: 5, served: 5, without: 0, over: 0 });
 for (let p = coffee.min; p <= coffee.max; p++) if (p !== 8) { const r = Labs.result(coffee, p); assert.ok(r.without || r.over, "only 8 goes round"); }
 assert.deepEqual(Labs.result(rent, 8), { want: 5, have: 5, served: 5, without: 0, over: 0 });
+assert.deepEqual([4, 5, 6, 7, 8, 9, 10].map(p => rent.owners.filter(o => p < o.from).map(o => o.or).join()), ["office,sold,nephew", "office,sold,nephew", "sold,nephew", "sold,nephew", "nephew", "nephew", ""]);
+assert.ok(rent.owners.every((o, i) => !i || o.from >= rent.owners[i - 1].from), "flats leave from the end of the row");
 assert.deepEqual(Labs.result(rent, 5), { want: 8, have: 3, served: 3, without: 5, over: 0 });
 assert.deepEqual(Labs.result(milk, 5), { want: 5, have: 5, served: 5, without: 0, over: 0 });
 assert.deepEqual(Labs.result(milk, 8), { want: 2, have: 8, served: 2, without: 0, over: 6 });

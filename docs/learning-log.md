@@ -2,6 +2,12 @@
 
 Tried, learned, next. Newest first.
 
+## 2026-12-23 · Where the flats go
+
+- **Tried:** a rent cap lab in which flats to let fell from five to three, with the reason given only in the question afterwards.
+- **Learned:** Abhi moved the rent and felt a step was missing. When a number in a lab changes, you have to be able to see who changed it. The question also named three flats when only two had gone.
+- **Next:** 0.2.2. In every new lab, say who is on each side and what they'd do before the price moves.
+
 ## 2026-12-22 · Three quizzes for everything
 
 - **Tried:** two quizzes and a final exam, 8 of 10 to pass.

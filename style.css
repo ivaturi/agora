@@ -76,6 +76,11 @@ svg { display: block; width: 100%; fill: none; stroke: currentColor; stroke-widt
 .crowd i { width: 1.75rem; }
 .stock { gap: .7rem; }
 .stock i { width: 2rem; }
+/* Flats that aren't to let are still there, with what they're used for */
+.owned { gap: 0; }
+.owned i { width: 3.1rem; color: var(--faint); font-style: normal; }
+.owned svg { width: 2rem; margin: 0 auto; }
+.owned span { display: block; min-height: 1.3rem; font-size: .75rem; line-height: 1.3rem; color: var(--soft); }
 .crowd + .caption + .stock + .live, .stock + .live { min-height: 1.6rem; }
 
 .stack { display: flex; flex-direction: column; justify-content: flex-end; height: 11rem; margin: .8rem auto 0; width: 13rem; font-size: .95rem; }

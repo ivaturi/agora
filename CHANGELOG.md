@@ -2,6 +2,23 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the GitHub Release.
 
+## 0.2.2 · Where the flats go (2026-12-23)
+
+**What's new for you**
+
+- In lesson 3, the rent cap, you meet the six flat owners before you guess, and what each would do if the rent fell.
+- As you lower the rent, you see where each flat goes: an office, sold, or kept for a nephew. No building disappears.
+- A new question after the experiment: when the cap is lifted, which flat is easiest to get back?
+- The same gap is closed in lessons 4 and 7, and in the quiz questions on bikes, eggs and taxis: you're told why there's more or less for sale before the price moves.
+
+**What we're testing**
+
+- Can you say, while you're still moving the rent, why a flat has left the row?
+
+**Known gaps**
+
+- The owners and their numbers are made up.
+
 ## 0.2.1 · Quizzes at a glance (2026-12-22)
 
 **What's new for you**

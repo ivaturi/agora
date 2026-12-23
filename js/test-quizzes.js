@@ -116,7 +116,7 @@ const TestQuizzes = (() => {
         ["its neighbours save money", "For how long, if the price no longer covers the thefts?"], ["the thefts stop", "What did the law change for a thief?"]),
       pick("A new medicine would save 100 people a year. Another year of tests would show if it also harms some. Do you wait?", "weigh the harm of haste against the harm of waiting", "Safe, compared with what? Nobody counts those who died waiting, unless you do.",
         ["yes, wait until it's quite safe", "And the hundred who needed it that year?"], ["no, never wait", "What if it harmed 500? How would you know?"]),
-      explore("rides", "New Year's Eve. A ride home costs 4 on other nights. Find the price at which rides go round.",
+      explore("rides", "New Year's Eve. A ride home costs 4 on other nights, but tonight many drivers would sooner be at a party. Find the price at which rides go round.",
         "Two people got a ride at 4, and six at 8. What else is true?", "it's dearer for the two who'd have had one at 4", "Four more rides, at a price those two would rather not pay. Most changes in a price have someone on each side.",
         ["everyone gets home at 8", "Ten wanted a ride at 4. How many got one at 8?"], ["only the drivers gain", "Four more people got a ride. Did they have to take it?"]),
       pick("A game took years to write, and copying it costs nothing. Suppose ten companies may all copy and sell it. Where does the price go?", "close to nothing", "Lovely for players tonight. But who will write the next one? That's one reason copying is usually forbidden for a while.",

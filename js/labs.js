@@ -90,9 +90,11 @@ const Labs = (() => {
 
   // ---- A price you can move, the people who want one, and how many there are ----
   // want and have say how many of the ten want one, and how many there are, at each price. `goal` is the price worth stopping at.
+  // `owners`, when there are any, say what the rent has to bring in before each lets their flat, and what becomes of it otherwise.
+  const OWNERS = [{ from: 4 }, { from: 4 }, { from: 4 }, { from: 6, or: "office" }, { from: 8, or: "sold" }, { from: 10, or: "nephew" }];
   const MARKETS = {
     coffee: { thing: "cup", one: "cup", many: "cups", from: 3, min: 2, max: 12, goal: 8, show: p => `${p}`, want: p => Math.min(10, 13 - p), have: () => 5, slots: 5 },
-    rent: { thing: "flat", one: "flat to let", many: "flats to let", from: 8, min: 4, max: 11, goal: 5, show: p => `${p * 100}`, want: p => Math.min(10, 13 - p), have: p => Math.floor((p + 2) / 2), slots: 6 },
+    rent: { thing: "flat", one: "flat to let", many: "flats to let", from: 8, min: 4, max: 11, goal: 5, show: p => `${p * 100}`, want: p => Math.min(10, 13 - p), have: p => OWNERS.filter(o => p >= o.from).length, slots: 6, owners: OWNERS },
     milk: { thing: "can", one: "can for sale", many: "cans for sale", from: 5, min: 2, max: 9, goal: 8, show: p => `${p}`, want: p => 10 - p, have: p => p, slots: 9 },
     // No price to stop at: `tries` is how many different ones to look at first.
     bread: { thing: "loaf", one: "loaf", many: "loaves", from: 4, min: 2, max: 10, tries: 4, show: p => `${p}`, want: p => 12 - p, have: p => Math.min(6, 2 + Math.floor(p / 2)), slots: 6 },
@@ -115,13 +117,13 @@ const Labs = (() => {
       let p = m.from;
       const seen = new Set([p]);
       el.innerHTML = `${stepper("Lower the price", "Raise the price")}
-        <p class="caption" data-cap="want"></p><div class="crowd"></div><p class="caption" data-cap="have"></p><div class="stock"></div><p class="live" aria-live="polite"></p>`;
+        <p class="caption" data-cap="want"></p><div class="crowd"></div><p class="caption" data-cap="have"></p><div class="stock${m.owners ? " owned" : ""}"></div><p class="live" aria-live="polite"></p>`;
       const draw = () => {
         const r = result(m, p);
         el.querySelector("output").textContent = m.show(p);
         // Purely by turn: those who get one first, then those still looking, then those who chose something else.
         el.querySelector(".crowd").innerHTML = Array.from({ length: 10 }, (_, i) => `<i class="${i < r.served ? "on" : i < r.want ? "looking" : ""}">${ICON.person}</i>`).join("");
-        el.querySelector(".stock").innerHTML = Array.from({ length: m.slots }, (_, i) => `<i class="${i < r.served ? "on" : i < r.have ? "looking" : ""}">${ICON[m.thing]}</i>`).join("");
+        el.querySelector(".stock").innerHTML = Array.from({ length: m.slots }, (_, i) => `<i class="${i < r.served ? "on" : i < r.have ? "looking" : ""}">${ICON[m.thing]}${m.owners ? `<span>${i < r.have ? "" : m.owners[i].or}</span>` : ""}</i>`).join("");
         el.querySelector("[data-cap=want]").textContent = `${r.want} of 10 want one at this price`;
         el.querySelector("[data-cap=have]").textContent = `${r.have} ${r.have === 1 ? m.one : m.many}`;
         el.querySelector(".live").textContent = r.without ? `${r.without} still looking` : r.over ? `${r.over} left over` : "they go round";

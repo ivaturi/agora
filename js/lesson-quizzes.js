@@ -78,7 +78,7 @@ const LessonQuizzes = (() => {
       pick("Which of these is a shortage, and not only scarcity?", "500 people after 50 seats at 10 each", "At 10 the price isn't doing its work, so a queue does.",
         ["there is only one Mona Lisa", "Only one, true. Is there a price that isn't allowed to rise?"], ["land in Tokyo is very dear", "Dear, yes. Can someone who pays that price find any?"])
     ], [
-      explore("bikes", "Bikes for hire cost 6 a day, and five people ride. Now a law says 4 at most. Bring the price down to 4.",
+      explore("bikes", "Bikes for hire cost 6 a day, and five people ride. For less, some owners would sooner keep theirs at home. Now a law says 4 at most. Bring the price down to 4.",
         "At 6, five people rode. How many ride at 4?", "three", "Seven would like to, and three can. Cheaper for those three, and two fewer rides than before.",
         ["seven", "Seven want one. How many bikes are there?"], ["five, as before", "Count the bikes at 6, then at 4."]),
       pick("Bikes go round at 6 a day, but a law holds them at 4. Now the limit is moved up to 9. Where does the price go?", "back to about 6", "Above 6 there would be bikes nobody hires, and an owner would sooner ask a little less.",
@@ -109,7 +109,7 @@ const LessonQuizzes = (() => {
       pick("A row of empty taxis, a street full of people walking, and a notice: 20 or more, by law. What are the drivers waiting for?", "someone who'll pay 20", "At 12 some would ride and some would drive. Neither is allowed to say so.",
         ["for more people to come by", "The street is full. What does the notice ask of them?"], ["nothing, they're resting", "Would they turn down 12, if they could take it?"])
     ], [
-      explore("eggs", "Eggs cost 4 a box. To help farmers, a law says 7. Raise the price to 7.",
+      explore("eggs", "Eggs cost 4 a box. If they sold for more, farmers would bring more of them. Now a law says 7 at least. Raise the price to 7.",
         "At 4, six boxes were sold. At 7, three. What did the farmers take in together, before and after?", "24, then 21", "Dearer eggs and less money. With other numbers it could go the other way: it depends on how many buyers walk off.",
         ["24, then 63", "That's nine boxes at 7. How many were sold?"], ["the same both times", "Boxes sold, times the price. What do you get at 4, and at 7?"]),
       explore("eggsFree", "The law is gone, and the price is still 7. Bring it down until nothing is left over.",

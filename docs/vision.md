@@ -34,7 +34,7 @@ No points: every question has to be answered right. *(Abhi, 2026-12-22)* One you
 ## Principles
 
 1. See it happen before it has a name.
-2. A guess comes with the facts needed to make it. *(Abhi, 2026-12-22)*
+2. A guess comes with the facts needed to make it, *(Abhi, 2026-12-22)* and when a number moves, you can see who moved it. *(from Abhi's question, 2026-12-23)*
 3. A wrong answer gets a question, never a cross.
 4. Every lesson ends with a headline you can explain.
 5. Old ideas come back inside new ones, so there's nothing to revise.
