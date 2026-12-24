@@ -2,6 +2,21 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the GitHub Release.
 
+## 0.6.2 · Read more, right away (2026-12-24)
+
+**What's new for you**
+
+- Every lesson ends with where to read more: the chapter in the book, and links to the studies the lesson mentions. Lessons 2, 3 and 4 have links.
+- They're still in the notebook too.
+
+**What we're testing**
+
+- Do you open them more often when they come straight after the lesson?
+
+**Known gaps**
+
+- Lessons 1, 5, 6 and 7 mention no study yet, so they name only the chapter.
+
 ## 0.6.1 · Everything on one screen (2026-12-24)
 
 **What's new for you**

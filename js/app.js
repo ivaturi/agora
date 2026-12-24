@@ -1,7 +1,7 @@
 // Home, the list of lessons, the notebook, settings, sync and versions. Lessons are played in lesson.js, quizzes in quiz.js.
 (() => {
   const app = document.getElementById("app"), written = Lessons.list.length;
-  const VERSION = "0.6.1";
+  const VERSION = "0.6.2";
   // GitHub's template link for a token named Agora: gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Agora&description=Keeps+your+Agora+progress+in+a+private+gist&expires_in=none&gists=write";
   const $ = q => app.querySelector(q);
@@ -41,7 +41,7 @@
     app.innerHTML = top("notebook") + (done.length ? done.map((l, i) => `<details class="entry" ${i ? "" : "open"}><summary><span class="n">${l.n}</span><span>${l.ideas.map(x => x[0]).join(", ") || l.title}</span></summary>
         <dl>${l.ideas.map(([word, text]) => `<dt>${word}</dt><dd>${text}</dd>`).join("")}</dl>
         <p class="can">You can explain: <i>${l.paper}</i></p><p class="note">In the book: ${l.book} · finished ${when(f[l.n])}</p>
-        ${(l.sources || []).map(([name, url]) => `<p class="note"><a href="${url}" target="_blank" rel="noopener">${name}</a></p>`).join("")}</details>`).join("")
+        ${Lesson.links(l)}</details>`).join("")
       : `<p class="lead">Nothing here yet. Ideas gather here, in plain words, as you finish each lesson.</p>`);
   }
 

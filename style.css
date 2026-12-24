@@ -48,6 +48,8 @@ ol { list-style: none; }
 .lab.table { margin: 0 0 1.1rem; }
 .table .caption:first-child { margin-top: 0; }
 .at-end .paper { margin-top: 1.6rem; }
+.readings { margin-top: .8rem; }
+.readings a { display: inline-block; padding: .6rem 0; }
 .named { margin: 1.4rem 0 .6rem; font-size: 3rem; line-height: 1.15; color: var(--accent); }
 .found { min-height: 5rem; white-space: pre-line; }
 .later { transition: opacity .35s; }
@@ -180,7 +182,7 @@ svg { display: block; width: 100%; fill: none; stroke: currentColor; stroke-widt
 .can { margin-top: 1rem; }
 .can i { font-style: normal; font-weight: 500; }
 .entry .note { margin-top: .4rem; }
-.entry .note a { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: .3em; }
+.entry .note a, .readings a { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: .3em; }
 /* Settings, sync and versions, as in Fika */
 .section { margin-top: 1.8rem; font-size: .82rem; letter-spacing: .03em; font-weight: 400; color: var(--soft); }
 .rows { list-style: none; }
@@ -251,6 +253,11 @@ html[data-font] {
   .caption { margin-top: .3rem; }
   .at-chain .found { min-height: 2.8rem; }
   .at-lab .found, .at-pick .found { min-height: 3.9rem; }
+  .at-end .sound { font-size: 1.4rem; }
+  .at-end .paper { margin: .8rem 0 0; font-size: 1.25rem; }
+  .readings { margin-top: .5rem; }
+  .readings .note { font-size: .88rem; }
+  .readings a { padding: .35rem 0; }
   .at-guess .found { min-height: 1.6rem; }
   .at-chain .tray button { min-height: 41px; }
   .stack { height: 7rem; margin-top: .4rem; font-size: .85rem; }

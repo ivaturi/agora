@@ -5,6 +5,9 @@ const Lesson = (() => {
   const ask = s => `${s.facts ? `<p class="say facts">${s.facts}</p>` : ""}${s.table ? `<div class="lab table">${Labs.table(s.table)}</div>` : ""}<p class="ask">${s.ask}</p>`;
   const found = `<p class="say found" aria-live="polite"></p>`;
   const buttons = (items, cls) => `<div class="${cls}">${items.map(t => `<button data-pick="${t}">${t}</button>`).join("")}</div>`;
+  // Where to read more: the studies a lesson mentions. At the end of the lesson and in the notebook.
+  const links = l => (l.sources || []).map(([name, url]) => `<p class="note"><a href="${url}" target="_blank" rel="noopener">${name}</a></p>`).join("");
+  const readings = l => `<div class="readings"><p class="note">In the book: ${l.book}</p>${links(l)}</div>`;
   function shuffle(a) {
     a = [...a];
     for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
@@ -83,7 +86,7 @@ const Lesson = (() => {
     Store.leftAt(lesson, at);
     app.innerHTML = `<header class="top"><a href="#home">agora</a><span>level 1 · lesson ${lesson}</span></header>
       <div class="ticks" role="img" aria-label="Step ${at + 1} of ${steps.length}">${steps.map((_, i) => `<i class="${i <= at ? "on" : ""}"></i>`).join("")}</div>
-      <div class="stage at-${s.kind}">${body(s)}</div>
+      <div class="stage at-${s.kind}">${body(s)}${s.kind === "end" ? readings(Lessons.list[lesson - 1]) : ""}</div>
       <nav class="bottom"><button class="back">back</button><button id="next">${s.kind === "end" ? "done" : s.kind === "explain" ? "I've said it" : "next"}</button></nav>`;
     const $ = q => app.querySelector(q), next = $("#next");
     const ready = () => { next.style.visibility = "visible"; };
@@ -104,5 +107,5 @@ const Lesson = (() => {
     wire(app, s, { ready, before: at > 0 && steps[at - 1].kind === "guess" && guessed });
   }
 
-  return { body, wire, open: (app, lesson) => { guessed = ""; show(app, lesson, Math.min(Store.stepIn(lesson), Lessons.list[lesson - 1].steps.length - 1)); } };
+  return { body, wire, links, open: (app, lesson) => { guessed = ""; show(app, lesson, Math.min(Store.stepIn(lesson), Lessons.list[lesson - 1].steps.length - 1)); } };
 })();

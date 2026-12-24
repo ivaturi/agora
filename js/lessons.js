@@ -56,7 +56,7 @@ const Lessons = (() => {
 
     { title: "News from far away", about: "a frost, five cups and a pot of tea", book: "Prices and markets",
       paper: PAPERS[1],
-      sources: [["The frost of 1975: a US government report", "https://www.gao.gov/assets/id-77-54.pdf"]],
+      sources: [["The frost of 1975: a US report", "https://www.gao.gov/assets/id-77-54.pdf"]],
       ideas: [["price", "News, put into a number: how much there is, and how much other people want it."], ["incentive", "A reason to act. One high price tells drinkers to use less and growers to grow more."]],
       steps: [
       pick("A baker leaves to open a café. What did the café cost, besides money?", "the bread that baker would have baked", "The same thing you saw in the fields.",
@@ -107,7 +107,7 @@ const Lessons = (() => {
 
     { title: "A price that can't fall", about: "eight cans of milk and two buyers", book: "Price controls",
       paper: PAPERS[3],
-      sources: [["Minimum wages: a review that finds jobs lost", "https://www.nber.org/papers/w28388"], ["Minimum wages: a study that finds few lost", "https://www.nber.org/papers/w25434"]],
+      sources: [["Minimum wages: jobs lost, a review", "https://www.nber.org/papers/w28388"], ["Minimum wages: few lost, a study", "https://www.nber.org/papers/w25434"]],
       ideas: [["surplus", "At this price, there's more than anyone will buy. It's about the price, not about need."], ["price floor", "A legal limit on how low a price may go. It bites only when it's above what people would have agreed on."]],
       steps: [
       pick("It pours, and umbrellas may not cost more than on a dry day. What do you find at the shop?", "an empty shelf and people asking", "A shortage. The price wasn't allowed to say it was raining.",
