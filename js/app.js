@@ -1,7 +1,7 @@
 // Home, the list of lessons, the notebook, settings, sync and versions. Lessons are played in lesson.js, quizzes in quiz.js.
 (() => {
   const app = document.getElementById("app"), written = Lessons.list.length;
-  const VERSION = "0.6.3";
+  const VERSION = "0.7.0";
   // GitHub's template link for a token named Agora: gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Agora&description=Keeps+your+Agora+progress+in+a+private+gist&expires_in=none&gists=write";
   const $ = q => app.querySelector(q);
@@ -53,32 +53,19 @@
     return `That didn't work (${e.message}).`;
   }
 
-  // Settings, laid out as in every app: theme, sync and launchpad; what only Agora has; version and sources. The look is /settings.css, on the launchpad's site.
+  // Settings, laid out as in every app: customize, sync and launchpad; what only Agora has; version and sources. The look is /settings.css, on the launchpad's site.
   const row = (to, text, note = "") => `<a class="s-row" href="${to}"><span>${text}</span><span class="s-note">${note} &nbsp;→</span></a>`;
-  // Theme: the launchpad's, or one of Agora's own (js/theme.js). Hidden where the themes can't be loaded.
-  const THEME_NOTES = { autumn: "maple in light, bonfire in dark", ocean: "shore in light, deep in dark", slate: "pebble in light, blackboard in dark", simple: "plain paper, in light or dark" };
-  const FACE_NOTES = { lora: "a soft serif", space: "a crisp sans" };
-  function themeRows() {
-    if (!AgoraTheme.available) return "";
-    const choice = (id, name, note) => `<button class="s-row s-${id}" role="radio" aria-checked="${(id || null) === AgoraTheme.own()}" data-theme-pick="${id}"><span><b>${name}</b> <em>in use</em><small>${note}</small></span>${id ? `<i aria-hidden="true"></i>` : ""}</button>`;
-    const face = (id, name, note) => `<button class="s-row s-${id}" role="radio" aria-checked="${(id || null) === AgoraTheme.ownFont()}" data-font-pick="${id}"><span><b>${name}</b> <em>in use</em><small>${note}</small></span></button>`;
-    return `<p class="s-label">theme</p>
-      <div role="radiogroup" aria-label="theme">${choice("", "same as launchpad", "follows the theme you pick there")}${AgoraTheme.THEMES.map(x => choice(x, x, THEME_NOTES[x])).join("")}</div>
-      <p class="s-label">typeface</p>
-      <div role="radiogroup" aria-label="typeface">${face("", "same as launchpad", "follows the typeface you pick there")}${AgoraTheme.FONTS.map(x => face(x, x, FACE_NOTES[x])).join("")}</div>`;
+  // The theme, the texture and the typeface have a page of their own, filled by /looks.js. The row is hidden where the themes can't be loaded.
+  function customize() {
+    if (!AgoraTheme.available) return settings();
+    app.innerHTML = `<div class="settings"><header class="top"><span>customize</span>${close("#settings")}</header><div id="looks"></div></div>`;
+    Looks.show($("#looks"), AgoraTheme);
   }
   function settings() {
     app.innerHTML = `<div class="settings">${top("settings")}
-      ${themeRows()}
+      ${AgoraTheme.available ? `<div class="s-group">${row("#customize", "customize", Looks.name(AgoraTheme))}</div>` : ""}
       <div class="s-group">${row("#sync", "github sync", Store.hasToken() ? "connected" : "not connected")}${row("/", "launchpad", "your other apps")}</div>
       <div class="s-group">${row("#versions", `agora ${VERSION}`, "release notes")}${row("#sources", "sources")}</div></div>`;
-    app.querySelectorAll("[data-theme-pick], [data-font-pick]").forEach(b => b.onclick = () => {
-      const y = scrollY, kind = "themePick" in b.dataset ? "theme" : "font", id = b.dataset[kind + "Pick"];
-      if (kind === "theme") AgoraTheme.pick(id || null); else AgoraTheme.pickFont(id || null);
-      settings();
-      scrollTo(0, y);
-      $(`[data-${kind}-pick="${id}"]`).focus({ preventScroll: true });
-    });
   }
   function sources() {
     app.innerHTML = `<div class="settings"><header class="top"><span>sources</span>${close("#settings")}</header>
@@ -158,7 +145,7 @@
     if (kind === "lesson" && Lessons.list[n - 1]) return Lesson.open(app, n);
     if (quiz && (Store.beaten()[quiz.id] || !Quiz.locked(quiz))) return Quiz.open(app, quiz);
     if (kind === "quiz") return location.replace("#quizzes");
-    ({ lessons, notebook, quizzes: () => Quiz.menu(app), settings, sync: () => syncScreen(), versions, sources }[name] || home)();
+    ({ lessons, notebook, quizzes: () => Quiz.menu(app), settings, customize, sync: () => syncScreen(), versions, sources }[name] || home)();
   }
   addEventListener("hashchange", route);
   route();
