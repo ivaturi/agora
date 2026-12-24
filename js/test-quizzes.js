@@ -1,7 +1,7 @@
 // The tests that put lessons together: one after every third lesson, on everything so far, and one at the end of the level.
 // Each is a set of three, like the lesson quizzes: look, try, explain. Every question needs more than one lesson, or a new place to use one.
 const TestQuizzes = (() => {
-  const { pick, chain, explore, explain } = Questions;
+  const { pick, chain, explore, drawn, explain } = Questions;
 
   const upTo = {
     // Lessons 1 to 3: six questions each
@@ -62,11 +62,11 @@ const TestQuizzes = (() => {
         ["at night, so few share the fuel", "The bus runs either way. What does filling an empty seat add?"], ["the same, a passenger is a passenger", "Where do you put one more at eight?"])
     ], [
       explore("ferry", "A ferry trip costs 300, plus 2 for each passenger. Go up to 100 passengers.",
-        "With 100 on board a ticket has to cost 5. A second ferry starts, and each gets 50. What now?", "8, to cover each ferry's costs", "Two ferries cost more than one. What you get for it is somewhere else to go. Which matters more isn't always clear.",
+        "A trip costs 300, plus 2 a passenger. With 100 on board, a ticket has to cost 5. A second ferry starts, and each gets 50. What must a ticket cost now?", "8, to cover each ferry's costs", "Two ferries cost more than one. What you get for it is somewhere else to go. Which matters more isn't always clear.",
         ["still 5, there are 100 passengers", "How many share each ferry's 300?"], ["less than 5, thanks to competition", "Competition can push a price down. For how long below what it costs to sail?"]),
-      explore("garden", "Six buckets of water a day, for tomatoes and roses to sell. Find where they earn the most.",
-        "The best was four buckets on tomatoes and two on roses. Now roses sell for twice as much. What do you move?", "one bucket, to the roses", "A third bucket on the roses now earns 4, and the fourth on tomatoes 3. The price moved, and one bucket followed.",
-        ["all of them, to the roses", "Your first bucket on tomatoes earns 8. What would a sixth on the roses earn?"], ["nothing", "Double what a third bucket on the roses earns. Is it more than the fourth on the tomatoes?"]),
+      drawn(explore("garden", "Six buckets of water a day, for tomatoes and roses to sell. Find where they earn the most.",
+        "Four buckets on tomatoes and two on roses is best. Now roses earn twice as much. What do you move?", "one bucket, to the roses", "A third bucket on roses now earns 4, the fourth on tomatoes only 3.",
+        ["all of them, to the roses", "Your first bucket on tomatoes earns 8. What would a sixth on the roses earn?"], ["nothing", "Double what a third bucket on the roses earns. Is it more than the fourth on the tomatoes?"])),
       pick("Half a bridge is built for 5 million. Finishing it takes 5 more. A ferry that does the job just as well, for as long, costs 3 in all. People must get across. What now?", "buy the ferry", "What's spent is spent. Compare only what comes next: 5 or 3.",
         ["finish it, or 5 million is wasted", "Which of the two brings that money back?"], ["neither", "People must get across. What's the least that takes?"]),
       pick("Three phone companies become one. What do you expect prices to do?", "depends: lower costs, but nowhere else to go", "One pulls prices down and the other pulls them up. That's why mergers are argued about.",
@@ -117,7 +117,7 @@ const TestQuizzes = (() => {
       pick("A new medicine would save 100 people a year. Another year of tests would show if it also harms some. Do you wait?", "weigh the harm of haste against the harm of waiting", "Safe, compared with what? Nobody counts those who died waiting, unless you do.",
         ["yes, wait until it's quite safe", "And the hundred who needed it that year?"], ["no, never wait", "What if it harmed 500? How would you know?"]),
       explore("rides", "New Year's Eve. A ride home costs 4 on other nights, but tonight many drivers would sooner be at a party. Find the price at which rides go round.",
-        "Two people got a ride at 4, and six at 8. What else is true?", "it's dearer for the two who'd have had one at 4", "Four more rides, at a price those two would rather not pay. Most changes in a price have someone on each side.",
+        "Ten people want a ride at 4, and two get one. At 8, six do. What else is true?", "it's dearer for the two who'd have had one at 4", "Four more rides, at a price those two would rather not pay. Most changes in a price have someone on each side.",
         ["everyone gets home at 8", "Ten wanted a ride at 4. How many got one at 8?"], ["only the drivers gain", "Four more people got a ride. Did they have to take it?"]),
       pick("A game took years to write, and copying it costs nothing. Suppose ten companies may all copy and sell it. Where does the price go?", "close to nothing", "Lovely for players tonight. But who will write the next one? That's one reason copying is usually forbidden for a while.",
         ["high, those years have to be paid for", "Which of the ten has to pay for them?"], ["wherever the writer sets it", "Nine others sell the same game. What if the writer asks 30?"]),

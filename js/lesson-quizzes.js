@@ -1,7 +1,7 @@
 // Three quizzes for each lesson, four questions each: look (notice something), try (change it and predict),
 // explain (use it on something new, in your own words). They only use words named up to that lesson.
 const LessonQuizzes = (() => {
-  const { pick, chain, explore, explain } = Questions;
+  const { pick, chain, explore, drawn, explain } = Questions;
 
   return [
     // 1 · scarcity, cost
@@ -16,7 +16,7 @@ const LessonQuizzes = (() => {
         ["dinner and the concert", "Without the cinema, could you have done both?"], ["nothing but the ticket", "What would you have done if the cinema had been closed?"])
     ], [
       explore("soils", "Four fields, some better for wheat than others. Get 20 shirts, and keep as much bread as you can.",
-        "Which fields did you turn over to cotton?", "the two that give least bread", "The same 20 shirts, for 9 loaves instead of 21.",
+        "The fields give 9, 3, 12 and 6 loaves, or 10 shirts each. Which two do you give to cotton?", "the two that give least bread", "The same 20 shirts, for 9 loaves instead of 21.",
         ["the two that give most shirts", "Look again: how many shirts does each field give?"], ["any two, it's the same", "Try the two best wheat fields. How much bread is left?"]),
       pick("Four fields give 12, 9, 6 or 3 loaves, or ten shirts each. The two poorest already grow cotton. What do ten more shirts cost?", "9 loaves", "The first ten cost 3, the next ten 6, and now it's 9. The more you want of something, the more you often have to give up for it.",
         ["3 loaves, like the first ten", "That field is taken. Which one is next?"], ["12 loaves", "You could pay that. Is there a field that costs you less?"]),
@@ -47,11 +47,11 @@ const LessonQuizzes = (() => {
         ["that it's a good time to use less", "What did the ten people in the lesson do when they saw a higher price?"], ["that it's a good time to sell beans", "What did the farmer in Vietnam read in it?"])
     ], [
       explore("tickets", "Ten people, four tickets. Find the price at which they go round.",
-        "What did the price change?", "how many people wanted one", "There were four all along.",
-        ["how many tickets there were", "Count them at a low price, then at a high one."], ["who deserves one most", "Does a price know anything about that?"]),
+        "At 3, nine people wanted one of the four tickets. At 8, four did. What did the price change?", "how many people wanted one", "There were four all along.",
+        ["how many tickets there were", "How many were there at 3, and at 8?"], ["who deserves one most", "Does a price know anything about that?"]),
       explore("apples", "This time growers can bring more, if it's worth their while. Try at least four prices.",
-        "What happened as the price went up?", "fewer were wanted, more were for sale", "One number, and it pushes the two sides in opposite directions.",
-        ["more were wanted, more were for sale", "Watch the row of people as you go up."], ["fewer were wanted, fewer were for sale", "Watch the apples as you go up."]),
+        "At 3, eight people want a basket of apples, and two are for sale. At 8, it's three and seven. What does a rising price do?", "fewer are wanted, more are for sale", "One number, and it pushes the two sides in opposite directions.",
+        ["more are wanted, more are for sale", "Eight people wanted some at 3. And at 8?"], ["fewer are wanted, fewer are for sale", "Two baskets were for sale at 3. And at 8?"]),
       pick("Turn the frost around: a record coffee harvest. What would you expect of tea?", "it gets a little cheaper", "Cheap coffee draws some people away from tea. The same path, the other way.",
         ["it gets dearer, as after the frost", "After the frost people came over to tea. Which way do they go now?"], ["nothing, it's another plant", "So it was with the frost. Who drinks both?"]),
       pick("Butter gets much dearer. Oil does nearly as well in some of a baker's recipes. What do you expect to find?", "oil in some, butter where it matters most", "Nobody forbade butter. The price made the baker ask where it's worth it.",
@@ -79,8 +79,8 @@ const LessonQuizzes = (() => {
         ["there is only one Mona Lisa", "Only one, true. Is there a price that isn't allowed to rise?"], ["land in Tokyo is very dear", "Dear, yes. Can someone who pays that price find any?"])
     ], [
       explore("bikes", "Bikes for hire cost 6 a day, and five people ride. For less, some owners would sooner keep theirs at home. Now a law says 4 at most. Bring the price down to 4.",
-        "At 6, five people rode. How many ride at 4?", "three", "Seven would like to, and three can. Cheaper for those three, and two fewer rides than before.",
-        ["seven", "Seven want one. How many bikes are there?"], ["five, as before", "Count the bikes at 6, then at 4."]),
+        "At 6, five people rode. At 4, seven want a bike, and three are for hire. How many ride now?", "three", "Seven would like to, and three can. Cheaper for those three, and two fewer rides than before.",
+        ["seven", "Seven want one. How many bikes are there?"], ["five, as before", "Can five people ride three bikes?"]),
       pick("Bikes go round at 6 a day, but a law holds them at 4. Now the limit is moved up to 9. Where does the price go?", "back to about 6", "Above 6 there would be bikes nobody hires, and an owner would sooner ask a little less.",
         ["up to 9", "At 9, some bikes stand idle. What does their owner do?"], ["it stays at 4", "People are queuing at 4, and an owner may now ask more. Then what?"]),
       pick("Rents are capped. The law says nothing about what a landlord may charge for the furniture. What do you expect?", "flats with very dear sofas", "Hold a price down in one place, and it looks for another way up.",
@@ -142,7 +142,7 @@ const LessonQuizzes = (() => {
         ["whether the owner is friendlier", "Pleasant. But what can you do now that you couldn't yesterday?"], ["whether more people fly", "For the coffee? What can those already there do now?"])
     ], [
       explore("press", "Setting up a printing press costs 1,000, and each copy costs 1 more. Go up to 1,000 copies.",
-        "From 100 to 200 copies, a copy got 5 cheaper. From 500 to 1,000?", "only 1 cheaper", "Most of the sharing is done early. Being bigger helps, and then it helps less.",
+        "Setting up costs 1,000, and each copy 1 more. From 100 to 200 copies, a copy gets 5 cheaper. And from 500 to 1,000?", "only 1 cheaper", "Most of the sharing is done early. Being bigger helps, and then it helps less.",
         ["5 cheaper again", "At 500 a copy costs 3. Could it still fall by 5?"], ["no cheaper at all", "What is each copy's share at 500, and at 1,000?"]),
       pick("A train costs 1,000 to run, full or empty. It's about to leave with 150 seats free, and a student offers 4 for one. Does the railway lose by saying yes?", "no, the seat would go empty", "The cost was there already. But if everyone paid 4, who would pay for the train?",
         ["yes, 4 doesn't cover a seat's share", "Does the train cost more to run because the student is on it?"], ["yes, a seat is used up", "What would have happened to that seat otherwise?"]),
@@ -172,9 +172,9 @@ const LessonQuizzes = (() => {
       pick("A filter catches 90% of a factory's smoke for 1 million. Catching 99% costs 11 million. What do you notice?", "the last bit is the dearest", "1 million for the first 90, and 10 million for the next 9. It might still be worth it, if the smoke is bad enough.",
         ["99% is eleven times as good", "Eleven times the money. How much more smoke does it catch?"], ["filters aren't worth it", "The first million caught 90%. Was that a bad buy?"])
     ], [
-      explore("study", "Six hours to study for two exams, all on maths now. Move them about and find the most points.",
-        "The best was four hours of maths and two of history. Why not three each?", "a third hour of history adds less than a fourth of maths", "2 points against 4. Even is fair to the subjects, and costs you 2 points.",
-        ["maths matters more", "Nobody said so. What does the next hour add in each?"], ["history isn't worth an hour", "Its first hour adds 5. What does the fourth hour of maths add?"]),
+      drawn(explore("study", "Six hours to study for two exams, all on maths now. Move them about and find the most points.",
+        "Four hours of maths and two of history is best. Why not three each?", "a third hour of history adds less than a fourth of maths", "2 points against 4. Even is fair to the subjects, and costs you 2 points.",
+        ["maths matters more", "Nobody said so. What does the next hour add in each?"], ["history isn't worth an hour", "Its first hour adds 5. What does the fourth hour of maths add?"])),
       pick("A coffee costs 3. The first is worth 6 to you, the second 4, the third 2. How many do you buy?", "two", "You stop when the next one is worth less than it costs.",
         ["three, together they're worth 12 and cost 9", "True. And the third one, by itself?"], ["one, it's worth the most", "The second costs 3. What is it worth to you?"]),
       pick("Water gets dear. What do you do without first?", "washing the car", "Water matters more than almost anything. That litre didn't.",
@@ -204,7 +204,7 @@ const LessonQuizzes = (() => {
         ["how long the bridge is", "Good to know. Would it help you judge the choice?"], ["nothing, it pays for itself", "So might a port. Which would have paid more?"])
     ], [
       explore("harvest", "The rain stayed away, and there are eight loaves for ten families. Find the price at which they go round.",
-        "After last year's rain, five loaves went round at 7. Now it's 4. What happened to the bakers?", "nothing, there's more bread", "Same bakers, same feelings. Another harvest.",
+        "After last year's rain, five loaves went round at 7. This year eight go round at 4. What happened to the bakers?", "nothing, there's more bread", "Same bakers, same feelings. Another harvest.",
         ["they've become kinder", "Then how unkind were they last year, exactly?"], ["they sell less than last year", "How many loaves went last year, and how many now?"]),
       pick("Five loaves for ten families, and no way to bake more this week. The state gives every family 3 to spend on bread. What happens?", "the price rises, and five loaves are still five", "Money helps more once bakers can bake more. Given only to the poorest, it could change who eats this week, but not how many.",
         ["everyone eats", "How many loaves did the money bake?"], ["nothing at all", "Everyone has 3 more. Would they offer the same as before?"]),

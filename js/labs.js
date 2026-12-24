@@ -91,10 +91,10 @@ const Labs = (() => {
   // ---- A price you can move, the people who want one, and how many there are ----
   // want and have say how many of the ten want one, and how many there are, at each price. `goal` is the price worth stopping at.
   // `owners`, when there are any, say what the rent has to bring in before each lets their flat, and what becomes of it otherwise.
-  const OWNERS = [{ from: 4 }, { from: 4 }, { from: 4 }, { from: 6, or: "office" }, { from: 8, or: "sold" }, { from: 10, or: "nephew" }];
+  const OWNERS = [{ from: 4 }, { from: 4 }, { from: 4 }, { from: 6, or: "office" }, { from: 8, or: "sold" }];
   const MARKETS = {
     coffee: { thing: "cup", one: "cup", many: "cups", from: 3, min: 2, max: 12, goal: 8, show: p => `${p}`, want: p => Math.min(10, 13 - p), have: () => 5, slots: 5 },
-    rent: { thing: "flat", one: "flat to let", many: "flats to let", from: 8, min: 4, max: 11, goal: 5, show: p => `${p * 100}`, want: p => Math.min(10, 13 - p), have: p => OWNERS.filter(o => p >= o.from).length, slots: 6, owners: OWNERS },
+    rent: { thing: "flat", one: "flat to let", many: "flats to let", from: 8, min: 4, max: 9, goal: 5, show: p => `${p * 100}`, want: p => Math.min(10, 13 - p), have: p => OWNERS.filter(o => p >= o.from).length, slots: 5, owners: OWNERS },
     milk: { thing: "can", one: "can for sale", many: "cans for sale", from: 5, min: 2, max: 9, goal: 8, show: p => `${p}`, want: p => 10 - p, have: p => p, slots: 9 },
     // No price to stop at: `tries` is how many different ones to look at first.
     bread: { thing: "loaf", one: "loaf", many: "loaves", from: 4, min: 2, max: 10, tries: 4, show: p => `${p}`, want: p => 12 - p, have: p => Math.min(6, 2 + Math.floor(p / 2)), slots: 6 },
@@ -162,16 +162,21 @@ const Labs = (() => {
   // ---- So many millions, hours or buckets, and two ways to use them ----
   // What the first, second and every next one adds, in each use. It all starts on the first use.
   const LIVES = { millions: 8, uses: ["roads", "ambulances"], roads: [10, 8, 6, 4, 2, 1, 0, 0], ambulances: [9, 7, 5, 3, 1, 0, 0, 0],
-    caption: "lives saved", hint: "each square is a million, and the lives it saves", says: (n, use, got) => `${n} million on ${use}: ${got} lives` };
+    caption: "lives saved", each: "lives saved per million on", hint: "each square is a million, and the lives it saves", says: (n, use, got) => `${n} million on ${use}: ${got} lives` };
   const STUDY = { millions: 6, uses: ["maths", "history"], maths: [12, 9, 6, 4, 2, 1], history: [5, 3, 2, 1, 0, 0],
-    caption: "points", hint: "each square is an hour, and the points it adds", says: (n, use, got) => `${n} ${n === 1 ? "hour" : "hours"} of ${use}: ${got} points` };
+    caption: "points", each: "points from each hour of", hint: "each square is an hour, and the points it adds", says: (n, use, got) => `${n} ${n === 1 ? "hour" : "hours"} of ${use}: ${got} points` };
   const GARDEN = { millions: 6, uses: ["tomatoes", "roses"], tomatoes: [8, 6, 4, 3, 1, 0], roses: [7, 5, 2, 0, 0, 0],
-    caption: "earned in all", hint: "each square is a bucket, and what it earns", says: (n, use, got) => `${n} ${n === 1 ? "bucket" : "buckets"} on ${use}: earns ${got}` };
+    caption: "earned in all", each: "earned by each bucket on", hint: "each square is a bucket, and what it earns", says: (n, use, got) => `${n} ${n === 1 ? "bucket" : "buckets"} on ${use}: earns ${got}` };
   function sum(list) { return list.reduce((a, b) => a + b, 0); }
   const splitOf = (s, moved) => { const [a, b] = s.uses; return { [a]: sum(s[a].slice(0, s.millions - moved)), [b]: sum(s[b].slice(0, moved)) }; };
   const totalOf = (s, moved) => sum(Object.values(splitOf(s, moved)));
   const saved = moved => splitOf(LIVES, moved);
   const bestOf = s => Array.from({ length: s.millions + 1 }, (_, i) => i).reduce((best, i) => totalOf(s, i) > totalOf(s, best) ? i : best, 0);
+  // The squares by themselves, for a question that needs them in sight.
+  const table = name => {
+    const s = { lives: LIVES, study: STUDY, garden: GARDEN }[name];
+    return s.uses.map(use => `<p class="caption">${s.each} ${use}</p><div class="millions" style="--n:${s.millions}">${s[use].map(v => `<i class="on"><span>${v}</span></i>`).join("")}</div>`).join("");
+  };
   const split = s => (el, done) => {
     let moved = 0;
     const seen = new Set([0]), best = bestOf(s), [a, b] = s.uses;
@@ -201,6 +206,6 @@ const Labs = (() => {
 
   const markets = Object.fromEntries(Object.entries(MARKETS).map(([name, m]) => [name, market(m)]));
   return { ...markets, fields, soils, shop: spread(SHOP), press: spread(PRESS), ferry: spread(FERRY), lives: split(LIVES), study: split(STUDY), garden: split(GARDEN),
-    MARKETS, FIELDS, SOILS, village, soil, mostBread, result, SHOP, PRESS, FERRY, costOf, loafCost, LIVES, STUDY, GARDEN, splitOf, totalOf, bestOf, saved };
+    table, MARKETS, FIELDS, SOILS, village, soil, mostBread, result, SHOP, PRESS, FERRY, costOf, loafCost, LIVES, STUDY, GARDEN, splitOf, totalOf, bestOf, saved };
 })();
 if (typeof module !== "undefined") module.exports = Labs;

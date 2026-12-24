@@ -1,5 +1,5 @@
 // The lessons, as data. Each one starts from a puzzle, lets you guess, then lets you try it, and only then names what you saw.
-// Kinds: say (a thought), headline (the puzzle), guess (every answer is kept, none is wrong yet), lab (something to change and watch;
+// Kinds: say (a thought), headline (the puzzle), guess (the facts, a question about them on the same screen; every answer is kept, none is wrong yet), lab (something to change and watch;
 // the labs are in labs.js), name (what you saw, then what it's called), pick (one answer fits; the others lead to it),
 // every (tap them all), chain (put causes in order), front (a page of headlines, each opened after you've explained it),
 // explain (say it aloud in plain words, then compare), end.
@@ -8,7 +8,9 @@
 const Lessons = (() => {
   const say = (title, text) => ({ kind: "say", title, text });
   const headline = (paper, text) => ({ kind: "headline", paper, text });
-  const guess = (ask, ...options) => ({ kind: "guess", ask, options });
+  const guess = (facts, ask, ...options) => ({ kind: "guess", facts, ask, options });
+  // The same, with the squares of a lab drawn between the facts and the question.
+  const drawn = (table, step) => ({ ...step, table });
   const lab = (lab, ask, text) => ({ kind: "lab", lab, ask, text });
   const name = (saw, word, text) => ({ kind: "name", saw, word, text });
   // Each other answer comes with the question that leads away from it.
@@ -37,7 +39,7 @@ const Lessons = (() => {
       steps: [
       say("There is nothing to memorise.", "You'll get something to play with, and a question. If you can say what happened in your own words, you know it."),
       headline(PAPERS[0], "Free to walk in. So what did it cost? Hold on to that question."),
-      guess("A village of 40 has six fields. Each gives bread for 10 or shirts for 10. Can everyone have both?", "yes, with the right mix", "no, whatever they plant", "I'd have to try it"),
+      guess("A village of 40 has six fields. Each gives bread for 10 or shirts for 10.", "Can everyone have both?", "yes, with the right mix", "no, whatever they plant", "I'd have to try it"),
       lab("fields", "Bread for all, and 20 shirts. Tap fields to change them. Can you get both rows to 40?", "However you shuffle them, somebody goes without."),
       pick("There's bread for all 40, and you turn one wheat field into cotton. What do those ten shirts cost?", "bread for ten people", "No coin changed hands, and the shirts still weren't free.",
         ["the seed and the work", "Wheat takes seed and work as well. What do you get less of now?"], ["nothing, it's their own land", "Nobody paid rent, true. What does the village no longer have?"]),
@@ -60,8 +62,7 @@ const Lessons = (() => {
       pick("A baker leaves to open a café. What did the café cost, besides money?", "the bread that baker would have baked", "The same thing you saw in the fields.",
         ["nothing besides money", "What was the baker doing before?"]),
       headline(PAPERS[1], "The frost didn't touch a single tea plant. So why would tea drinkers pay?"),
-      say("Start with the coffee.", "Ten people would like a cup, and after the frost there are beans for five. The numbers in these experiments are made up. Watch which way they move."),
-      guess("Who will end up with the five cups?", "whoever gets there first", "whoever wants one most", "someone has to decide"),
+      guess("Start with the coffee. After the frost there are beans for five cups, and ten people would like one. The numbers in these experiments are made up.", "Who will end up with the five cups?", "whoever gets there first", "whoever wants one most", "someone has to decide"),
       lab("coffee", "Change the price until the cups go round.", "Nobody was told to drink less. Five people looked at the price and did without."),
       pick("Which of those ten had to hear about the frost for that to work?", "none of them", "The price was all they needed to know.",
         ["all ten of them", "Did anyone in your market read a weather report?"], ["the ones who went without", "What did they look at before they decided?"]),
@@ -88,15 +89,11 @@ const Lessons = (() => {
       pick("Bad weather, and half the usual apples. What does the higher price do?", "gets some people to buy something else", "And tells anyone with apples in store to bring them out.",
         ["causes the bad harvest", "Which came first?"], ["brings back the lost apples", "It might get more grown next year. What about today?"]),
       headline(PAPERS[2], "The cap was meant to help people find a home. Why would the queue grow?"),
-      say("A small town, ten people looking.", "Rent is 800 and it balances: five want a flat at that price, and five are to let. The town finds 800 too high."),
-      say("Six flats, six owners.", "Three would let theirs even for 400. At 700 or less, one would sell, to someone who'd come at weekends. At 500 or less, one would use theirs as an office. The sixth keeps theirs for a nephew, unless it brings in 1,000."),
-      guess("The town caps rent at 500. Think of the owners. How many of the ten will find a flat?", "more than five", "five, as before", "fewer than five"),
-      lab("rent", "Bring the rent down to 500, and watch where each flat goes.", "Eight now want one, and three are to let. Not one building is gone. Two flats found another use, as the fields did."),
-      pick("A year later the cap is lifted, and rent may be 800 again. Which flat is easiest to get back?", "the office", "Its owner still has it, and need only clear out the desks. In the experiment both come back when you raise the rent. In life, some don't.",
-        ["the one that was sold", "Whose is it now, and what do they use it for?"], ["both, just as easily", "One owner still has the flat. Does the other?"]),
+      guess("Ten people are looking for a flat. At 800, five want one and five are to let. Now the town caps rent at 500. For that, one owner would sooner sell, and one would sooner have an office.", "How many of the ten will find a flat?", "more than five", "five, as before", "fewer than five"),
+      lab("rent", "Bring the rent down to 500, and watch where each flat goes.", "Eight now want one, and three are to let. Not one building is gone. Two have another use now."),
       name("Eight people, three flats, and a price that isn't allowed to say so.", "shortage", "At this price, more people want it than can have it."),
-      pick("Next town: exactly as many homes and people as last year. Since the cap, nobody can find a flat. How?", "at a low rent, people take more room", "A couple keep the spare room, a son moves out early. The same homes, spread over fewer people.",
-        ["there are fewer homes", "Count them again. The same number as last year."], ["more people moved in", "The same number as last year. What about how much space each one takes?"]),
+      pick("The next town caps rents too. No flat is sold or made an office, and nobody moves in. Still there aren't enough. Why?", "at a low rent, people take more room", "A couple keep the spare room, a son moves out early. The same homes, spread over fewer people.",
+        ["some flats have gone", "Not here, every one is still to let. What does a low rent do to the people?"], ["more people live there", "Nobody moved in. What about how much space each one takes?"]),
       every("Price can't choose who gets the flat. Tap what might choose instead.", ["who queued longest", "who the landlord likes", "who knows somebody", "who pays a little on the side"], "The choosing never stopped. It only stopped being about price."),
       pick("Forty people want your flat at the capped rent, and the paint is peeling. Do you need to repaint?", "not to find a tenant", "So the rent stays put and the flat gets worse. That's a price rise of a quieter kind.",
         ["yes, or nobody will come", "Forty are waiting. How many would leave over paint?"]),
@@ -116,8 +113,7 @@ const Lessons = (() => {
       pick("It pours, and umbrellas may not cost more than on a dry day. What do you find at the shop?", "an empty shelf and people asking", "A shortage. The price wasn't allowed to say it was raining.",
         ["umbrellas for everyone", "The price stayed low. Did that make more umbrellas?"]),
       headline(PAPERS[3], "Too much milk and dear milk, on the same day. How can both be true?"),
-      say("Ten families and a few small dairies.", "At 5 a can it balances: five families buy, and five cans are for sale. The farmers can hardly live on 5. If a can brought in more, they'd keep more cows."),
-      guess("So a law says no can may sell for less than 8. How many cans will be sold?", "more than five", "five, as before", "fewer than five"),
+      guess("Milk costs 5 a can. Five of ten families buy one, and the farmers fill five. They can hardly live on that, so a law says 8 at least. For 8, they'd gladly keep more cows.", "How many cans will be sold?", "more than five", "five, as before", "fewer than five"),
       lab("milk", "Raise the price to 8 and watch both rows.", "Eight cans for sale, and two families buying. Together the farmers used to take in 25. Now it's 16."),
       pick("Fewer cans are sold. So why would farmers fill more of them?", "at 8, one more cow looks worth keeping", "The price still brings news, but this time it's wrong. And as long as somebody pays for the extra cans, it stays wrong.",
         ["the cows give more by themselves", "Who decides how many cows to keep?"], ["farmers like waste", "What did the price tell them, before anyone poured anything away?"]),
@@ -142,8 +138,7 @@ const Lessons = (() => {
       pick("A town guarantees a high price for apples. What will be in the barns by spring?", "apples nobody bought", "A surplus, held up by a floor.",
         ["nothing, they'd sell out", "At a high price, do people buy more apples or fewer?"]),
       headline(PAPERS[4], "Same bakery, same loaf. Is the corner shop greedy?"),
-      say("Two shops, one town.", "Both buy the loaf for 1 and, to keep it simple, both spend 100 a day on rent and wages. The one on a quiet corner sells 50 loaves a day. The one on the square sells 200."),
-      guess("Which of them could sell a loaf for 2 without losing money?", "both of them", "only the one on the square", "neither"),
+      guess("Two shops buy the same loaf for 1, and each spends 100 a day on rent and wages. The one on a quiet corner sells 50 loaves a day. The one on the square sells 200.", "Which could sell a loaf for 2 without losing money?", "both of them", "only the one on the square", "neither"),
       lab("shop", "The corner shop. Sell up to 200 loaves a day, and watch what each has to cost.", "Same loaf, same rent. Now 200 loaves share it instead of 50."),
       name("The rent was 100 whether 50 loaves were sold or 200.", "fixed cost", "A cost that stays the same however much you sell. More sales spread it thinner."),
       pick("So what was the corner shop's higher price telling you?", "what it takes to sell a loaf there", "If greed set prices, a loaf would cost a thousand. Everyone would like to charge more. Something stops them.",
@@ -167,8 +162,7 @@ const Lessons = (() => {
       pick("One petrol station on a long desert road, and its price is high. What's missing?", "a second station", "Competition. A second station would do more than a kinder owner.",
         ["a kinder owner", "And when the station is sold to someone else?"]),
       headline(PAPERS[5], "Everyone nods. So why does nobody build such a car?"),
-      say("Leave cars for a moment.", "You have 8 million to save lives. Spent on roads, the first million saves 10 people, because it goes to the worst junction. The next saves 8, then 6, 4, 2, 1, and then none. For ambulances it's 9, 7, 5, 3, 1, and then none."),
-      guess("Roads save the most with the first million. Where should the 8 million go?", "all of it on roads", "most of it on roads", "half and half"),
+      drawn("lives", guess("Leave cars for a moment. You have 8 million to save lives.", "Where should the 8 million go?", "all of it on roads", "most of it on roads", "half and half")),
       lab("lives", "It's all on roads now. Move a million at a time and find the most lives.", "Half and half saves 52. All of it on roads saved 31."),
       pick("How did you know when to stop?", "moving one more saved fewer", "You never asked whether roads matter more than ambulances. You asked about the next million.",
         ["both had the same, and that's fair", "Try to picture other numbers. Would half and half still be best?"]),
@@ -190,7 +184,7 @@ const Lessons = (() => {
       steps: [
       say("Nothing new today.", "Only a newspaper. You've met every idea on its front page."),
       headline(PAPERS[6], "Ten families, wheat for a handful of loaves, and an angry crowd outside the bakery."),
-      guess("Ten families and about five loaves, one more if bread pays well, fewer if it doesn't. You're the mayor and set the price. Is there one at which nobody goes without?", "yes, a low one", "yes, a high one", "no"),
+      guess("Ten families and about five loaves, one more if bread pays well, fewer if it doesn't. You're the mayor, and you set the price.", "Is there one at which nobody goes without?", "yes, a low one", "yes, a high one", "no"),
       lab("bread", "Try at least four prices. Which would you choose?", "Low, and people go without at the counter. High, and they go without at home. A price decides who, and how many loaves there are. It can't bring back the wheat."),
       pick("The baker put the price up the day after the rain. Who made bread dear?", "the rain", "The baker passed the news on. It's an unpopular job.",
         ["the baker", "Suppose the old price had stayed. Would there be more wheat?"]),

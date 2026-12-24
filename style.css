@@ -44,6 +44,9 @@ ol { list-style: none; }
 .say { margin-top: .8rem; max-width: 20rem; font-size: 1.05rem; color: var(--soft); }
 .ask { max-width: 20rem; font-size: 1.25rem; line-height: 1.4; }
 .paper { width: 100%; max-width: 20rem; margin: .4rem 0 .8rem; padding: 1.1rem 0; border: solid var(--ink); border-width: 1px 0; font-size: 1.75rem; font-weight: 500; line-height: 1.25; letter-spacing: -.01em; }
+.facts { margin: 0 0 1.1rem; }
+.lab.table { margin: 0 0 1.1rem; }
+.table .caption:first-child { margin-top: 0; }
 .at-end .paper { margin-top: 1.6rem; }
 .named { margin: 1.4rem 0 .6rem; font-size: 3rem; line-height: 1.15; color: var(--accent); }
 .found { min-height: 5rem; white-space: pre-line; }
@@ -246,10 +249,14 @@ html[data-font] {
   .price output { font-size: 2.4rem; }
   .price button { width: 2.8rem; height: 2.8rem; }
   .caption { margin-top: .3rem; }
-  .at-chain .found { min-height: 3rem; }
+  .at-chain .found { min-height: 2.8rem; }
+  .at-lab .found, .at-pick .found { min-height: 3.9rem; }
+  .at-guess .found { min-height: 1.6rem; }
   .at-chain .tray button { min-height: 41px; }
   .stack { height: 7rem; margin-top: .4rem; font-size: .85rem; }
   .millions i { height: 1.8rem; }
+  .facts, .lab.table { margin-bottom: .6rem; }
+  .table .millions i { height: 1.6rem; }
   .front { margin-top: .4rem; }
   .front button { min-height: 44px; padding: .2rem 0; font-size: .92rem; }
   .at-front .found { min-height: 8.4rem; }

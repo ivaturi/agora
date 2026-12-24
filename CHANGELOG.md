@@ -2,6 +2,23 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the GitHub Release.
 
+## 0.6.1 · Everything on one screen (2026-12-24)
+
+**What's new for you**
+
+- Wherever a lesson asks you to guess, the facts you need stand right above the question. You don't have to go back for them.
+- The flats question in lesson 3 is simpler: five flats, and two owners who'd do something else at the lower rent. The list of six owners and their limits is gone, and so is the question about which flat comes back.
+- Lesson 6 shows the lives each million saves as squares, not as a string of numbers.
+- After an experiment in a quiz, the question repeats the numbers it's about.
+
+**What we're testing**
+
+- Can you answer every question without going back?
+
+**Known gaps**
+
+- When you explain something aloud, the numbers aren't repeated. That's on purpose: the story matters there, not the figures.
+
 ## 0.6.0 · Slate (2026-12-24)
 
 **What's new for you**

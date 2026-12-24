@@ -2,6 +2,12 @@
 
 Tried, learned, next. Newest first.
 
+## 2026-12-24 · Everything on one screen
+
+- **Tried:** introducing six flat owners, each with a limit, on one screen, and asking about them on the next.
+- **Learned:** Abhi found it complicated rather than complex, and had to keep going back and forth. The idea is that some owners have a better use at a lower rent. Two owners show that; six limits hide it.
+- **Next:** 0.6.1. Facts and question share a screen, and a scene gets only the details its question needs.
+
 ## 2026-12-23 · Where the flats go
 
 - **Tried:** a rent cap lab in which flats to let fell from five to three, with the reason given only in the question afterwards.

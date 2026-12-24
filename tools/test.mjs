@@ -14,6 +14,8 @@ list.forEach(({ steps, ideas, paper, book, about, title }, i) => {
     const at = `lesson ${i + 1}, step ${n + 1} (${s.kind})`;
     if (s.kind === "name") { named.add(s.word); words.push(s.word); assert.ok(!s.saw.includes(s.word), `${at}: gives the name away`); }
     for (const t of TERMS) if (!named.has(t)) assert.ok(!JSON.stringify(s).toLowerCase().includes(t), `${at}: uses "${t}" before it is named`);
+    if (s.kind === "guess") assert.ok(s.facts && s.ask.endsWith("?"), `${at}: the facts stand with the question`);
+    if (s.kind === "guess") assert.notEqual(steps[n - 1].kind, "say", `${at}: facts are left on the screen before`);
     if (s.kind === "lab") assert.equal(typeof Labs[s.lab], "function", at);
     if (s.kind === "lab") assert.equal(steps[n - 1].kind, "guess", `${at}: guess before you try`);
     if (s.kind === "pick") assert.ok(s.others.length && s.others.every(o => o[0] !== s.right && o[1]), at);
@@ -81,7 +83,7 @@ assert.deepEqual(Labs.result(coffee, 3), { want: 10, have: 5, served: 5, without
 assert.deepEqual(Labs.result(coffee, 8), { want: 5, have: 5, served: 5, without: 0, over: 0 });
 for (let p = coffee.min; p <= coffee.max; p++) if (p !== 8) { const r = Labs.result(coffee, p); assert.ok(r.without || r.over, "only 8 goes round"); }
 assert.deepEqual(Labs.result(rent, 8), { want: 5, have: 5, served: 5, without: 0, over: 0 });
-assert.deepEqual([4, 5, 6, 7, 8, 9, 10].map(p => rent.owners.filter(o => p < o.from).map(o => o.or).join()), ["office,sold,nephew", "office,sold,nephew", "sold,nephew", "sold,nephew", "nephew", "nephew", ""]);
+assert.deepEqual([4, 5, 6, 7, 8, 9].map(p => rent.owners.filter(o => p < o.from).map(o => o.or).join()), ["office,sold", "office,sold", "sold", "sold", "", ""]);
 assert.ok(rent.owners.every((o, i) => !i || o.from >= rent.owners[i - 1].from), "flats leave from the end of the row");
 assert.deepEqual(Labs.result(rent, 5), { want: 8, have: 3, served: 3, without: 5, over: 0 });
 assert.deepEqual(Labs.result(milk, 5), { want: 5, have: 5, served: 5, without: 0, over: 0 });

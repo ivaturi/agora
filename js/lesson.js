@@ -1,7 +1,8 @@
 // Plays one lesson, one screen per step.
 const Lesson = (() => {
   const paper = text => `<h2 class="paper">${text}</h2>`;
-  const ask = s => `<p class="ask">${s.ask}</p>`;
+  // What you need to know stands above the question, on the same screen, so nobody has to go back for it.
+  const ask = s => `${s.facts ? `<p class="say facts">${s.facts}</p>` : ""}${s.table ? `<div class="lab table">${Labs.table(s.table)}</div>` : ""}<p class="ask">${s.ask}</p>`;
   const found = `<p class="say found" aria-live="polite"></p>`;
   const buttons = (items, cls) => `<div class="${cls}">${items.map(t => `<button data-pick="${t}">${t}</button>`).join("")}</div>`;
   function shuffle(a) {
