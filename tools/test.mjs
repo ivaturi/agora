@@ -25,6 +25,7 @@ list.forEach(({ steps, ideas, paper, book, about, title }, i) => {
   assert.deepEqual(words.sort(), ideas.map(x => x[0]).sort(), `lesson ${i + 1}: the notebook lists what was named`);
   assert.ok(steps.some(s => s.kind === "headline" && s.paper === paper) && steps.some(s => s.kind === "explain" && s.paper === paper), `lesson ${i + 1}: the puzzle comes back`);
   assert.equal(steps.at(-1).kind, "end");
+  assert.ok(list[i].sources.length && list[i].sources.every(([name, url]) => name && url.startsWith("https://")), `lesson ${i + 1}: something to read after it`);
   assert.equal(steps.at(-1).paper, list[i + 1] && list[i + 1].paper, `lesson ${i + 1}: looks forward to the next`);
 });
 

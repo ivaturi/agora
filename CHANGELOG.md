@@ -2,6 +2,21 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the GitHub Release.
 
+## 0.6.3 · Something to read after every lesson (2026-12-24)
+
+**What's new for you**
+
+- Lessons 1, 5, 6 and 7 have readings too, thirteen in all: from Eisenhower on what a bomber costs to food prices in Mexican villages.
+- On seat belts, there's the claim that they make drivers careless, and a later study that finds no sign of it.
+
+**What we're testing**
+
+- Which of them do you open, and which do you finish?
+
+**Known gaps**
+
+- Some are long, and three open as summaries of a study, not the study itself.
+
 ## 0.6.2 · Read more, right away (2026-12-24)
 
 **What's new for you**

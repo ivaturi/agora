@@ -4,7 +4,7 @@
 // every (tap them all), chain (put causes in order), front (a page of headlines, each opened after you've explained it),
 // explain (say it aloud in plain words, then compare), end.
 // `ideas` and `paper` are what the notebook gathers once the lesson is done. `book` is where to read more in Basic Economics;
-// `sources` are the studies the lesson mentions. A lesson without new ideas has an empty `ideas`.
+// `sources` are the studies the lesson mentions, and others worth reading after it. A lesson without new ideas has an empty `ideas`.
 const Lessons = (() => {
   const say = (title, text) => ({ kind: "say", title, text });
   const headline = (paper, text) => ({ kind: "headline", paper, text });
@@ -34,6 +34,9 @@ const Lessons = (() => {
 
   const list = [
     { title: "What did it cost?", about: "six fields and a free concert", book: "What is economics?",
+      sources: [["Eisenhower, 1953: what a bomber costs", "https://www.presidency.ucsb.edu/documents/address-the-chance-for-peace-delivered-before-the-american-society-newspaper-editors"],
+        ["Bastiat, 1850: the broken window", "https://www.econlib.org/book-chapters/chapter-chapter-1-what-is-seen-and-what-is-not-seen/"],
+        ["What a year of college really costs", "https://www.econlib.org/library/Enc/OpportunityCost.html"]],
       paper: PAPERS[0],
       ideas: [["scarcity", "There isn't enough for everything people would like, so somebody has to choose."], ["cost", "The best thing you give up to get something else. Money is one way of counting it."]],
       steps: [
@@ -132,6 +135,8 @@ const Lessons = (() => {
     ] },
 
     { title: "The same thing, two prices", about: "one loaf, two shops", book: "An overview of prices",
+      sources: [["Do the poor pay more for food? A report", "https://www.ers.usda.gov/webdocs/publications/40816/32372_aer759.pdf"],
+        ["When Wal-Mart came to town: a study", "https://ideas.repec.org/a/eee/juecon/v58y2005i2p203-229.html"]],
       paper: PAPERS[4],
       ideas: [["fixed cost", "A cost that stays the same however much you sell. More sales spread it thinner."], ["competition", "Somewhere else to go. It keeps a price down without anyone being told to."]],
       steps: [
@@ -156,6 +161,10 @@ const Lessons = (() => {
     ] },
 
     { title: "A little more, a little less", about: "eight million to save lives", book: "An overview of prices",
+      sources: [["500 ways to save lives, and their cost", "https://pubmed.ncbi.nlm.nih.gov/7604170/"],
+        ["Water, diamonds and the margin", "https://www.econlib.org/library/Enc/Marginalism.html"],
+        ["Do seat belts make drivers careless?", "https://www.chicagobooth.edu/review/sam-peltzman-thinks-you-should-belt"],
+        ["A later study: no sign of it", "https://hls.harvard.edu/bibliography/the-effects-of-mandatory-seat-belt-laws-on-driving-behavior-and-traffic-fatalities"]],
       paper: PAPERS[5],
       ideas: [["the margin", "The next bit: one more, or one less. Most choices are made here, not between all and nothing."], ["trade-off", "A bit less of one thing for a bit more of another."]],
       steps: [
@@ -180,6 +189,10 @@ const Lessons = (() => {
     ] },
 
     { title: "Look back: a front page", about: "nothing new, and a whole newspaper", book: "An overview of prices",
+      sources: [["Adam Smith: why dealers get the blame", "https://www.marxists.org/reference/archive/smith-adam/works/wealth-of-nations/book04/ch05-2.htm"],
+        ["Hayek, 1945: how prices carry news", "https://www.econlib.org/library/Essays/hykKnw.html"],
+        ["Russia, 2010: a drought and a ban", "https://archive.globalpolicy.org/world-hunger/emergency-food-relief-system/50407-the-impact-of-russias-2010-grain-export-ban.html"],
+        ["Food or cash? Prices in Mexican villages", "https://www.newyorkfed.org/medialibrary/media/research/staff_reports/sr735.pdf"]],
       paper: PAPERS[6], ideas: [],
       steps: [
       say("Nothing new today.", "Only a newspaper. You've met every idea on its front page."),
