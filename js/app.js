@@ -1,7 +1,7 @@
 // Home, the list of lessons, the notebook, settings, sync and versions. Lessons are played in lesson.js, quizzes in quiz.js.
 (() => {
   const app = document.getElementById("app"), written = Lessons.list.length;
-  const VERSION = "0.7.0";
+  const VERSION = "0.8.0";
   // GitHub's template link for a token named Agora: gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Agora&description=Keeps+your+Agora+progress+in+a+private+gist&expires_in=none&gists=write";
   const $ = q => app.querySelector(q);
@@ -11,16 +11,14 @@
   const top = title => `<header class="top"><span>${title}</span><a href="#home">close</a></header>`;
   const upNext = () => { const f = Store.finished(); return Lessons.list.findIndex((_, i) => !f[i + 1]) + 1; };
 
-  const SUN = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M19.2 12.0L21.6 12.0M17.1 17.1L18.8 18.8M12.0 19.2L12.0 21.6M6.9 17.1L5.2 18.8M4.8 12.0L2.4 12.0M6.9 6.9L5.2 5.2M12.0 4.8L12.0 2.4M17.1 6.9L18.8 5.2"/></svg>`;
   function home() {
     const n = upNext(), started = n && Store.stepIn(n) > 0, quiz = Quiz.suggest();
-    app.innerHTML = `<header class="top"><button id="mode" role="switch" aria-checked="${AgoraTheme.dark()}" aria-label="dark mode">${SUN}</button></header>
+    app.innerHTML = `<header class="top"></header>
       <div class="stage home"><h1>agora <small>marketplace</small></h1><p class="note">learn how an economy works, five minutes at a time</p>
       ${n ? `<a class="start" href="#lesson-${n}"><small>level 1 · prices</small><b>lesson ${n}</b><span>${started ? "carry on where you left off" : Lessons.list[n - 1].about}</span></a>`
         : `<a class="start" href="#quizzes"><small>level 1 · prices</small><b>out in the world</b><span>The lessons are done. Now try situations they never showed you.</span></a>`}
       ${quiz ? `<a class="quiet" href="#quiz-${quiz.id}">${quiz.set.kind === "lesson" ? "quiz on " : ""}${quiz.set.name}: ${Quizzes.STEPS[quiz.step - 1]}</a>` : ""}<a class="quiet" href="#lessons">all ${written} lessons</a></div>
       <nav class="bottom quietly"><span><a href="#notebook">notebook</a><a href="#quizzes">quiz</a></span><a href="#settings">settings</a></nav>`;
-    $("#mode").onclick = AgoraTheme.toggle;
   }
 
   function lessons() {
