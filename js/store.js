@@ -1,4 +1,5 @@
-// Progress: this browser always, plus a private GitHub gist when a token is set (as in Bora, Fika and Fairbairn).
+// Progress: this browser always, plus the private repository ivaturi/learning when a token for it is set (learning.js), or, on a device
+// that hasn't been moved there yet, a private GitHub gist.
 // Stored shape: { finished: { "1": "YYYY-MM-DD" }, beaten: { "lesson-3.2": "YYYY-MM-DD" }, perfect, changedAt }, the date each lesson was first finished
 // and each quiz first beaten, and first got right without a miss (since 0.2.1) (quizzes.js explains the names; plain numbers are the three quizzes of 0.1). The notebook follows from it. changedAt is when you last finished a lesson or a quiz, an ISO time (since 0.2.5); the launchpad shows it. Where you left off, in a lesson or a quiz, stays on this device only.
 const Store = (() => {
@@ -63,14 +64,17 @@ const Store = (() => {
     localStorage.setItem(SYNCED, new Date().toISOString());
   }
 
-  // One sync at a time, so two can't each create a gist.
-  let last = Promise.resolve();
-  const sync = () => last = last.catch(() => {}).then(() => token() ? pullMergePush() : undefined);
+  // ---- The learning repository ----
+  const repo = (typeof Learning !== "undefined" ? Learning : require("./learning.js"))({
+    app: "agora", name: "Agora", ns: NS, folder: "math/economics/", key: KEY, places: [PLACE, QUIZ], gistFile: FILE,
+    load, save: p => write(KEY, p), merge, text, syncGist: pullMergePush,
+    notebook: p => Lessons.list.map((l, i) => ({ ...l, n: i + 1 })).filter(l => p.finished[l.n]).reverse().map(l =>
+      `## ${l.n}. ${l.title}\n\n*${p.finished[l.n]}*\n\n${l.ideas.map(([word, means]) => `- **${word}**: ${means}`).join("\n")}${l.ideas.length ? "\n\n" : ""}I can explain: *${l.paper}*`)
+  }), sync = repo.sync;
 
   return {
-    merge, sync,
-    hasToken: () => !!token(),
-    lastSync: () => localStorage.getItem(SYNCED),
+    merge,
+    hasToken: () => !!repo.savesTo(),
     finished: () => load().finished,
     stepIn(n) { const p = read(PLACE, {}); return p.lesson === n ? p.step : 0; },
     leftAt(n, step) { write(PLACE, { lesson: n, step }); },
@@ -90,12 +94,6 @@ const Store = (() => {
       write(KEY, merge(load(), { beaten: day, perfect: clean ? day : {}, changedAt: now() }));
       sync().catch(() => {});
     },
-    async connect(value) {
-      localStorage.setItem(TOKEN, value.trim());
-      localStorage.removeItem(GIST);
-      try { await sync(); }
-      catch (e) { localStorage.removeItem(TOKEN); throw e; }
-    },
-    disconnect() { [TOKEN, GIST, SYNCED].forEach(k => localStorage.removeItem(k)); }
+    ...repo
   };
 })();

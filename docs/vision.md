@@ -43,7 +43,7 @@ No points: every question has to be answered right. *(Abhi, 2026-12-22)* One you
 8. Fair where economists disagree. The book argues for markets; where the evidence is mixed, the lesson says so and links the studies.
 9. Checked. Every number in a lesson follows from its experiment, invented numbers are said to be invented, and real findings link to their source. *(Abhi, 2026-12-22)*
 10. Our own words. No text is copied from the book.
-11. Static site; progress in this browser and a private gist. "That's always a must." *(Abhi, 2026-12-22)*
+11. Static site; progress in this browser and the private repository `learning`. "That's always a must." *(Abhi, 2026-12-22)*
 
 **Look.** The family one: off-white paper, ink, light type, one thing in focus. The accent is a quiet blue, in every theme.
 
