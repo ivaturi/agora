@@ -2,6 +2,12 @@
 
 Tried, learned, next. Newest first.
 
+## 2026-12-25 · Five what?
+
+- **Tried:** prices as bare numbers, to keep them from belonging to any country. "Milk costs 5 a can, a law says 8 at least."
+- **Learned:** Abhi found it frustrating: 5 what? 8 what? With prices and cans in one sentence, a bare number has to be worked out before the question can be.
+- **Next:** euros, and a unit on every number. The tests refuse a number without one.
+
 ## 2026-12-24 · Everything on one screen
 
 - **Tried:** introducing six flat owners, each with a limit, on one screen, and asking about them on the next.

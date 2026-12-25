@@ -115,6 +115,22 @@ assert.deepEqual([bestOf(STUDY), totalOf(STUDY, 2) - totalOf(STUDY, 3), STUDY.hi
 assert.deepEqual([bestOf(GARDEN), bestOf({ ...GARDEN, roses: GARDEN.roses.map(v => v * 2) }), GARDEN.roses[2] * 2, GARDEN.tomatoes[3], GARDEN.tomatoes[0], GARDEN.roses[5]], [2, 3, 4, 3, 8, 0]);
 for (const s of [STUDY, GARDEN]) for (let n = 0; n <= 6; n++) if (n !== bestOf(s)) assert.ok(totalOf(s, n) < totalOf(s, bestOf(s)), "one best");
 
+// Every number says what it counts: a price has its euro sign, anything else its unit ("20 loaves", "9, 3 and 6 loaves", "90%")
+const NO_UNIT = new Set("a an and as at each for from how if in is it of on or per so than that the to was what when why with".split(" "));
+function bare(text) {
+  // A list or a range takes the unit of its last number.
+  for (const m of text.matchAll(/(€|\blesson |\blevel |\bin )?(?<![\d.,])(\d[\d,]*(?:\.\d+)?(?<!,)(?:(?:, | and | or | to )\d[\d,]*(?<!,))*)( million)?(%| [a-z/]+)?/gi)) {
+    const [, before = "", numbers, , unit = ""] = m;
+    if (before === "€" || /lesson|level/i.test(before) || (/in /i.test(before) && /^(19|20)\d\d$/.test(numbers))) continue;
+    if (!unit || NO_UNIT.has(unit.trim().toLowerCase())) return m[0];
+  }
+  return "";
+}
+for (const [text, wrong] of [["Milk costs 5 a can", true], ["It costs 5.", true], ["At 8, six do", true], ["9, 3, 12 and 6 loaves", false], ["€1.50 at noon", false], ["90% of it", false], ["In 1975, frost", false]]) assert.equal(!!bare(text), wrong, text);
+const everyText = (x, at) => typeof x === "string" ? x.startsWith("http") || assert.equal(bare(x), "", `${at}: a number without its unit in "${x}"`) : x && typeof x === "object" && Object.values(x).forEach(y => everyText(y, at));
+list.forEach((l, i) => everyText([l.about, l.ideas, l.steps], `lesson ${i + 1}`));
+Quizzes.list.forEach(set => everyText(set.steps, set.key));
+
 // One version everywhere, so a phone never mixes old files with new
 const { readFileSync } = await import("node:fs"), file = name => readFileSync(new URL("../" + name, import.meta.url), "utf8");
 const version = file("js/app.js").match(/VERSION = "(.+?)"/)[1], used = [...file("index.html").matchAll(/(?:\.js|\.css)(?:\?v=([\d.]+))?"/g)].map(m => m[1]);

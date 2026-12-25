@@ -54,8 +54,7 @@ const Labs = (() => {
       const now = village(grows), gained = now.shirts > before.shirts ? "shirts" : "bread", lost = gained === "bread" ? "shirts" : "bread";
       // Beyond 40 of either, the extra helps nobody, and going back from there costs nothing.
       const more = Math.min(now[gained], FIELDS.people) - Math.min(before[gained], FIELDS.people), fewer = Math.min(before[lost], FIELDS.people) - Math.min(now[lost], FIELDS.people);
-      const says = { bread: n => `bread for ${n}`, shirts: n => `shirts for ${n}` };
-      note = `${more ? `${says[gained](more)} more` : `more ${gained} than anyone needs`}, ${fewer ? `${says[lost](fewer)} fewer` : `and nobody misses the ${lost}`}`;
+            note = `${more ? `${gained} for ${more} more people` : `more ${gained} than anyone needs`}, ${fewer ? `${lost} for ${fewer} fewer people` : `and nobody misses the ${lost}`}`;
       draw();
       if (++taps >= 5) done();
     });
@@ -90,28 +89,30 @@ const Labs = (() => {
 
   // ---- A price you can move, the people who want one, and how many there are ----
   // want and have say how many of the ten want one, and how many there are, at each price. `goal` is the price worth stopping at.
+  // `left` is what one of them, and more of them, are called when nobody takes them. Prices are in euros.
   // `owners`, when there are any, say what the rent has to bring in before each lets their flat, and what becomes of it otherwise.
   const OWNERS = [{ from: 4 }, { from: 4 }, { from: 4 }, { from: 6, or: "office" }, { from: 8, or: "sold" }];
   const MARKETS = {
-    coffee: { thing: "cup", one: "cup", many: "cups", from: 3, min: 2, max: 12, goal: 8, show: p => `${p}`, want: p => Math.min(10, 13 - p), have: () => 5, slots: 5 },
-    rent: { thing: "flat", one: "flat to let", many: "flats to let", from: 8, min: 4, max: 9, goal: 5, show: p => `${p * 100}`, want: p => Math.min(10, 13 - p), have: p => OWNERS.filter(o => p >= o.from).length, slots: 5, owners: OWNERS },
-    milk: { thing: "can", one: "can for sale", many: "cans for sale", from: 5, min: 2, max: 9, goal: 8, show: p => `${p}`, want: p => 10 - p, have: p => p, slots: 9 },
+    coffee: { thing: "cup", one: "cup", many: "cups", left: ["cup", "cups"], from: 3, min: 2, max: 12, goal: 8, show: p => `€${p}`, want: p => Math.min(10, 13 - p), have: () => 5, slots: 5 },
+    rent: { thing: "flat", one: "flat to let", many: "flats to let", left: ["flat", "flats"], from: 8, min: 4, max: 9, goal: 5, show: p => `€${p * 100}`, want: p => Math.min(10, 13 - p), have: p => OWNERS.filter(o => p >= o.from).length, slots: 5, owners: OWNERS },
+    milk: { thing: "can", one: "can for sale", many: "cans for sale", left: ["can", "cans"], from: 5, min: 2, max: 9, goal: 8, show: p => `€${p}`, want: p => 10 - p, have: p => p, slots: 9 },
     // No price to stop at: `tries` is how many different ones to look at first.
-    bread: { thing: "loaf", one: "loaf", many: "loaves", from: 4, min: 2, max: 10, tries: 4, show: p => `${p}`, want: p => 12 - p, have: p => Math.min(6, 2 + Math.floor(p / 2)), slots: 6 },
+    bread: { thing: "loaf", one: "loaf", many: "loaves", left: ["loaf", "loaves"], from: 4, min: 2, max: 10, tries: 4, show: p => `€${p}`, want: p => 12 - p, have: p => Math.min(6, 2 + Math.floor(p / 2)), slots: 6 },
     // For the quizzes
-    tickets: { thing: "ticket", one: "ticket", many: "tickets", from: 3, min: 2, max: 10, goal: 8, show: p => `${p}`, want: p => Math.min(10, 12 - p), have: () => 4, slots: 4 },
-    apples: { thing: "apple", one: "basket of apples", many: "baskets of apples", from: 3, min: 2, max: 9, tries: 4, show: p => `${p}`, want: p => 11 - p, have: p => p - 1, slots: 8 },
-    bikes: { thing: "bike", one: "bike for hire", many: "bikes for hire", from: 6, min: 3, max: 8, goal: 4, show: p => `${p}`, want: p => 11 - p, have: p => p - 1, slots: 7 },
-    eggs: { thing: "egg", one: "box of eggs for sale", many: "boxes of eggs for sale", from: 4, min: 2, max: 7, goal: 7, show: p => `${p}`, want: p => 10 - p, have: p => p + 2, slots: 9 },
-    sandbags: { thing: "bag", one: "load of sandbags", many: "loads of sandbags", from: 3, min: 3, max: 8, goal: 7, show: p => `${p}`, want: p => Math.min(10, 14 - p), have: p => p, slots: 8 },
-    harvest: { thing: "loaf", one: "loaf", many: "loaves", from: 8, min: 2, max: 10, goal: 4, show: p => `${p}`, want: p => 12 - p, have: () => 8, slots: 8 },
-    rides: { thing: "taxi", one: "ride", many: "rides", from: 4, min: 4, max: 9, goal: 8, show: p => `${p}`, want: p => Math.min(10, 14 - p), have: p => p - 2, slots: 7 }
+    tickets: { thing: "ticket", one: "ticket", many: "tickets", left: ["ticket", "tickets"], from: 3, min: 2, max: 10, goal: 8, show: p => `€${p}`, want: p => Math.min(10, 12 - p), have: () => 4, slots: 4 },
+    apples: { thing: "apple", one: "basket of apples", many: "baskets of apples", left: ["basket", "baskets"], from: 3, min: 2, max: 9, tries: 4, show: p => `€${p}`, want: p => 11 - p, have: p => p - 1, slots: 8 },
+    bikes: { thing: "bike", one: "bike for hire", many: "bikes for hire", left: ["bike", "bikes"], from: 6, min: 3, max: 8, goal: 4, show: p => `€${p}`, want: p => 11 - p, have: p => p - 1, slots: 7 },
+    eggs: { thing: "egg", one: "box of eggs for sale", many: "boxes of eggs for sale", left: ["box", "boxes"], from: 4, min: 2, max: 7, goal: 7, show: p => `€${p}`, want: p => 10 - p, have: p => p + 2, slots: 9 },
+    sandbags: { thing: "bag", one: "load of sandbags", many: "loads of sandbags", left: ["load", "loads"], from: 3, min: 3, max: 8, goal: 7, show: p => `€${p}`, want: p => Math.min(10, 14 - p), have: p => p, slots: 8 },
+    harvest: { thing: "loaf", one: "loaf", many: "loaves", left: ["loaf", "loaves"], from: 8, min: 2, max: 10, goal: 4, show: p => `€${p}`, want: p => 12 - p, have: () => 8, slots: 8 },
+    rides: { thing: "taxi", one: "ride", many: "rides", left: ["ride", "rides"], from: 4, min: 4, max: 9, goal: 8, show: p => `€${p}`, want: p => Math.min(10, 14 - p), have: p => p - 2, slots: 7 }
   };
   MARKETS.eggsFree = { ...MARKETS.eggs, from: 7, goal: 4 };
   function result(m, p) {
     const want = m.want(p), have = m.have(p), served = Math.min(want, have);
     return { want, have, served, without: want - served, over: have - served };
   }
+  const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   function market(m) {
     return (el, done) => {
       let p = m.from;
@@ -124,9 +125,9 @@ const Labs = (() => {
         // Purely by turn: those who get one first, then those still looking, then those who chose something else.
         el.querySelector(".crowd").innerHTML = Array.from({ length: 10 }, (_, i) => `<i class="${i < r.served ? "on" : i < r.want ? "looking" : ""}">${ICON.person}</i>`).join("");
         el.querySelector(".stock").innerHTML = Array.from({ length: m.slots }, (_, i) => `<i class="${i < r.served ? "on" : i < r.have ? "looking" : ""}">${ICON[m.thing]}${m.owners ? `<span>${i < r.have ? "" : m.owners[i].or}</span>` : ""}</i>`).join("");
-        el.querySelector("[data-cap=want]").textContent = `${r.want} of 10 want one at this price`;
+        el.querySelector("[data-cap=want]").textContent = `${r.want} of 10 people want one at this price`;
         el.querySelector("[data-cap=have]").textContent = `${r.have} ${r.have === 1 ? m.one : m.many}`;
-        el.querySelector(".live").textContent = r.without ? `${r.without} still looking` : r.over ? `${r.over} left over` : "they go round";
+        el.querySelector(".live").textContent = r.without ? `${count(r.without, "person", "people")} still looking` : r.over ? `${count(r.over, ...m.left)} left over` : "they go round";
         limits(el, p === m.min, p === m.max);
       };
       el.querySelectorAll("[data-by]").forEach(b => b.onclick = () => { p += Number(b.dataset.by); draw(); seen.add(p); if (m.tries ? seen.size >= m.tries : p === m.goal) done(); });
@@ -148,11 +149,11 @@ const Labs = (() => {
       <div class="stack"><i class="rent"></i><i class="loaf"></i></div><p class="live" aria-live="polite"></p>`;
     const draw = () => {
       const sold = s.sales[at], share = s.daily / sold;
-      el.querySelector("output").textContent = sold;
+      el.querySelector("output").textContent = sold.toLocaleString("en");
       el.querySelector(".rent").style.height = `${share * s.scale}rem`;
-      el.querySelector(".rent").textContent = `${money(share)} ${s.share}`;
-      el.querySelector(".loaf").textContent = `${s.loaf} ${s.each}`;
-      el.querySelector(".live").textContent = `${s.one} has to cost ${money(costOf(s, sold))}`;
+      el.querySelector(".rent").textContent = `€${money(share)} ${s.share}`;
+      el.querySelector(".loaf").textContent = `€${s.loaf} ${s.each}`;
+      el.querySelector(".live").textContent = `${s.one} has to cost €${money(costOf(s, sold))}`;
       limits(el, at === 0, at === s.sales.length - 1);
     };
     el.querySelectorAll("[data-by]").forEach(b => b.onclick = () => { at += Number(b.dataset.by); draw(); if (at === s.sales.length - 1) done(); });
@@ -162,35 +163,37 @@ const Labs = (() => {
   // ---- So many millions, hours or buckets, and two ways to use them ----
   // What the first, second and every next one adds, in each use. It all starts on the first use.
   const LIVES = { millions: 8, uses: ["roads", "ambulances"], roads: [10, 8, 6, 4, 2, 1, 0, 0], ambulances: [9, 7, 5, 3, 1, 0, 0, 0],
-    caption: "lives saved", each: "lives saved per million on", hint: "each square is a million, and the lives it saves", says: (n, use, got) => `${n} million on ${use}: ${got} lives` };
+    caption: "lives saved", each: "lives per €1 million on", hint: "each square is €1 million, and the lives it saves", worth: n => count(n, "life", "lives"), says: (n, use, got) => `€${n} million on ${use}: ${got} lives` };
   const STUDY = { millions: 6, uses: ["maths", "history"], maths: [12, 9, 6, 4, 2, 1], history: [5, 3, 2, 1, 0, 0],
-    caption: "points", each: "points from each hour of", hint: "each square is an hour, and the points it adds", says: (n, use, got) => `${n} ${n === 1 ? "hour" : "hours"} of ${use}: ${got} points` };
+    caption: "points", each: "points from each hour of", hint: "each square is an hour, and the points it adds", worth: n => count(n, "point", "points"), says: (n, use, got) => `${n} ${n === 1 ? "hour" : "hours"} of ${use}: ${got} points` };
   const GARDEN = { millions: 6, uses: ["tomatoes", "roses"], tomatoes: [8, 6, 4, 3, 1, 0], roses: [7, 5, 2, 0, 0, 0],
-    caption: "earned in all", each: "earned by each bucket on", hint: "each square is a bucket, and what it earns", says: (n, use, got) => `${n} ${n === 1 ? "bucket" : "buckets"} on ${use}: earns ${got}` };
+    caption: "earned in all", each: "earned by each bucket on", hint: "each square is a bucket, and what it earns", worth: n => `€${n}`, show: n => `€${n}`, says: (n, use, got) => `${n} ${n === 1 ? "bucket" : "buckets"} on ${use}: earns €${got}` };
   function sum(list) { return list.reduce((a, b) => a + b, 0); }
   const splitOf = (s, moved) => { const [a, b] = s.uses; return { [a]: sum(s[a].slice(0, s.millions - moved)), [b]: sum(s[b].slice(0, moved)) }; };
   const totalOf = (s, moved) => sum(Object.values(splitOf(s, moved)));
   const saved = moved => splitOf(LIVES, moved);
   const bestOf = s => Array.from({ length: s.millions + 1 }, (_, i) => i).reduce((best, i) => totalOf(s, i) > totalOf(s, best) ? i : best, 0);
+  // How a number is written where only the number fits; the caption says what it counts.
+  const shown = (s, n) => s.show ? s.show(n) : n;
   // The squares by themselves, for a question that needs them in sight.
   const table = name => {
     const s = { lives: LIVES, study: STUDY, garden: GARDEN }[name];
-    return s.uses.map(use => `<p class="caption">${s.each} ${use}</p><div class="millions" style="--n:${s.millions}">${s[use].map(v => `<i class="on"><span>${v}</span></i>`).join("")}</div>`).join("");
+    return s.uses.map(use => `<p class="caption">${s.each} ${use}</p><div class="millions" style="--n:${s.millions}">${s[use].map(v => `<i class="on"><span>${shown(s, v)}</span></i>`).join("")}</div>`).join("");
   };
   const split = s => (el, done) => {
     let moved = 0;
     const seen = new Set([0]), best = bestOf(s), [a, b] = s.uses;
-    const bars = (use, n) => s[use].map((v, i) => `<i class="${i < n ? "on" : ""}"><span>${v}</span></i>`).join("");
+    const bars = (use, n) => s[use].map((v, i) => `<i class="${i < n ? "on" : ""}"><span>${shown(s, v)}</span></i>`).join("");
     el.innerHTML = `<div class="price"><button data-by="-1">to ${a}</button><output aria-live="polite"></output><button data-by="1">to ${b}</button></div><p class="caption">${s.caption}</p>
       ${s.uses.map(use => `<p class="caption" data-cap="${use}"></p><div class="millions" style="--n:${s.millions}" data-row="${use}"></div>`).join("")}<p class="live" aria-live="polite"></p>`;
     const draw = change => {
       const got = splitOf(s, moved), n = { [a]: s.millions - moved, [b]: moved };
-      el.querySelector("output").textContent = totalOf(s, moved);
+      el.querySelector("output").textContent = shown(s, totalOf(s, moved));
       for (const use of s.uses) {
         el.querySelector(`[data-row=${use}]`).innerHTML = bars(use, n[use]);
         el.querySelector(`[data-cap=${use}]`).textContent = s.says(n[use], use, got[use]);
       }
-      el.querySelector(".live").textContent = change === undefined ? s.hint : change ? `that move: ${change > 0 ? "+" : "−"}${Math.abs(change)}` : "that move changed nothing";
+      el.querySelector(".live").textContent = change === undefined ? s.hint : change ? `that move: ${change > 0 ? "+" : "−"}${s.worth(Math.abs(change))}` : "that move changed nothing";
       limits(el, moved === 0, moved === s.millions);
     };
     // You've found the top once you've been there and seen both sides of it.

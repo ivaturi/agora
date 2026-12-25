@@ -276,6 +276,7 @@ html[data-font] {
   .millions i { height: 1.8rem; }
   .facts, .lab.table { margin-bottom: .6rem; }
   .table .millions i { height: 1.6rem; }
+  .at-pick .lab.table { margin-bottom: .2rem; }
   .front { margin-top: .4rem; }
   .front button { min-height: 44px; padding: .2rem 0; font-size: .92rem; }
   .at-front .found { min-height: 8.4rem; }

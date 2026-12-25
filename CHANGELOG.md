@@ -2,6 +2,22 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the GitHub Release.
 
+## 0.9.1 · Five what? (2026-12-25)
+
+**What's new for you**
+
+- Every number says what it counts, in the lessons, the experiments and the quizzes: €5 a can, five cans, ten people, 70 km/h.
+- All prices are in euros.
+- The experiments do too: "2 people still looking", "6 cans left over", "that move: +3 lives".
+
+**What we're testing**
+
+- Can you read a question once and know what each number means?
+
+**Known gaps**
+
+- The prices are still made up, so some, such as the bread after a bad harvest, are higher than you'd pay.
+
 ## 0.9.0 · The name on every screen (2026-12-25)
 
 **What's new for you**
