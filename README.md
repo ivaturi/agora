@@ -18,7 +18,7 @@ Run locally: `python3 -m http.server` and open it in a browser. The themes and t
 - `js/lesson.js` plays a lesson. `js/lesson-quizzes.js` holds three quizzes per lesson, `js/test-quizzes.js` those after every third lesson and at the end of the level, in the kinds of question from `js/questions.js`. `js/quizzes.js` puts them in order; `js/quiz.js` plays and lists them.
 - For a new version, change the number in `js/app.js`, `index.html` and `CHANGELOG.md`; the test checks that they agree.
 - `js/app.js` has home, the list of lessons, the notebook, settings, sync and versions.
-- `js/store.js`: progress. `js/learning.js`: saving it, with the notebook, in the `math/economics` folder of `ivaturi/learning`; the same file in Bora, Agora, Flux and Circuits.
+- `js/store.js`: progress. It is saved, with the notebook, in the `math/economics` folder of `ivaturi/learning` by `/learning.js`, which the learning apps share: it is in the launchpad's repository.
 - `js/theme.js`: the theme, the texture, the typeface and light or dark, the launchpad's or Agora's own.
 
 A push to `main` runs the test and deploys.
