@@ -31,7 +31,7 @@ const Quiz = (() => {
   // Behind the information icon: how the quizzes work, so the list itself can stay bare.
   function info(app) {
     const terms = rows => `<dl class="terms">${rows.map(([name, text]) => `<div><dt>${name}</dt><dd>${text}</dd></div>`).join("")}</dl>`;
-    app.innerHTML = `<header class="top"><span>about the quizzes</span><a href="#quizzes">close</a></header>
+    app.innerHTML = `<header class="top"><a href="#quizzes">‹ quiz</a></header><h1 class="heading">about the quizzes</h1>
       <p class="section">three steps, each harder than the last</p>
       ${terms([["1 · look", "Notice what's going on in a small scene."], ["2 · try", "Change something, and work out what follows."], ["3 · explain", "Say it in your own words, or use it somewhere new."]])}
       <p class="section">three kinds</p>
@@ -63,7 +63,7 @@ const Quiz = (() => {
       return `<details class="unit" data-fold="${i}" ${folds[i] ?? sets === now ? "open" : ""}><summary><span>${first === last ? `lesson ${first}` : `lessons ${first} to ${last}`}</span><span class="n">${count(sets)}</span></summary>
         <ul class="sets">${sets.map(row).join("")}</ul></details>`;
     };
-    app.innerHTML = `<header class="top"><span class="with-info">quiz<a href="#quiz-info" aria-label="About the quizzes">${INFO}</a></span><a href="#home">close</a></header>
+    app.innerHTML = `<header class="top"></header><h1 class="heading with-info">quiz<a href="#quiz-info" aria-label="About the quizzes">${INFO}</a></h1>
       <section class="level"><h2><span>level 1 · prices</span><small>${count(list)}</small></h2>${units.map(unit).join("")}
         <ul class="sets final">${list.filter(s => s.kind === "final").map(row).join("")}</ul></section>`;
     app.querySelectorAll(".unit").forEach(d => d.ontoggle = () => { folds[d.dataset.fold] = d.open; });
@@ -72,7 +72,7 @@ const Quiz = (() => {
   const WORDS = ["", "", "", "", "All four", "", "All six", "", "All eight"];
   function open(app, { id, set, step: part, questions }) {
     const $ = q => app.querySelector(q), title = `${set.name} · ${Quizzes.STEPS[part - 1]}`;
-    const top = `<header class="top"><a href="#quizzes">agora</a><span>${title}</span></header>`;
+    const top = `<header class="top"><a href="#quizzes">‹ quiz</a><span>${title}</span></header>`;
     let place = Store.quizPlace(id) || Quizzes.start(questions), missed = false;
     const onward = () => { place = Quizzes.answer(place, !missed); Store.quizLeftAt(id, place); place.left.length ? show() : result(); };
 

@@ -2,6 +2,22 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the GitHub Release.
 
+## 0.9.0 · The name on every screen (2026-12-25)
+
+**What's new for you**
+
+- Settings opens from the gear beside Agora's name on the home screen, so the word is gone from the bottom. Agora's name stays where it was.
+- Every other screen has Agora's small icon and name at the top right, next to the sun. Tap them to go home; they take the place of "close".
+- At the top left is the way back, or which lesson or quiz you're in. Pages like the notebook have their title in large.
+
+**What we're testing**
+
+- Do you find the way home and the way back without "close"?
+
+**Known gaps**
+
+- Checked in a simulated phone and iPad only.
+
 ## 0.8.0 · The sun on every screen (2026-12-25)
 
 **What's new for you**

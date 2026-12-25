@@ -84,7 +84,7 @@ const Lesson = (() => {
   function show(app, lesson, at) {
     const steps = Lessons.list[lesson - 1].steps, s = steps[at];
     Store.leftAt(lesson, at);
-    app.innerHTML = `<header class="top"><a href="#home">agora</a><span>level 1 · lesson ${lesson}</span></header>
+    app.innerHTML = `<header class="top"><span>level 1 · lesson ${lesson}</span></header>
       <div class="ticks" role="img" aria-label="Step ${at + 1} of ${steps.length}">${steps.map((_, i) => `<i class="${i <= at ? "on" : ""}"></i>`).join("")}</div>
       <div class="stage at-${s.kind}">${body(s)}${s.kind === "end" ? readings(Lessons.list[lesson - 1]) : ""}</div>
       <nav class="bottom"><button class="back">back</button><button id="next">${s.kind === "end" ? "done" : s.kind === "explain" ? "I've said it" : "next"}</button></nav>`;

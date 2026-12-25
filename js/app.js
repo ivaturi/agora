@@ -1,14 +1,14 @@
 // Home, the list of lessons, the notebook, settings, sync and versions. Lessons are played in lesson.js, quizzes in quiz.js.
 (() => {
   const app = document.getElementById("app"), written = Lessons.list.length;
-  const VERSION = "0.8.0";
+  const VERSION = "0.9.0";
   // GitHub's template link for a token named Agora: gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Agora&description=Keeps+your+Agora+progress+in+a+private+gist&expires_in=none&gists=write";
   const $ = q => app.querySelector(q);
   const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-  const close = to => `<a href="${to}">close</a>`;
+  const BACK = `<header class="top"><a href="#settings">‹ settings</a></header>`;   // on the pages that settings opens
   const when = date => new Date(date + "T12:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-  const top = title => `<header class="top"><span>${title}</span><a href="#home">close</a></header>`;
+  const top = title => `<header class="top"></header><h1 class="heading">${title}</h1>`;
   const upNext = () => { const f = Store.finished(); return Lessons.list.findIndex((_, i) => !f[i + 1]) + 1; };
 
   function home() {
@@ -18,7 +18,7 @@
       ${n ? `<a class="start" href="#lesson-${n}"><small>level 1 · prices</small><b>lesson ${n}</b><span>${started ? "carry on where you left off" : Lessons.list[n - 1].about}</span></a>`
         : `<a class="start" href="#quizzes"><small>level 1 · prices</small><b>out in the world</b><span>The lessons are done. Now try situations they never showed you.</span></a>`}
       ${quiz ? `<a class="quiet" href="#quiz-${quiz.id}">${quiz.set.kind === "lesson" ? "quiz on " : ""}${quiz.set.name}: ${Quizzes.STEPS[quiz.step - 1]}</a>` : ""}<a class="quiet" href="#lessons">all ${written} lessons</a></div>
-      <nav class="bottom quietly"><span><a href="#notebook">notebook</a><a href="#quizzes">quiz</a></span><a href="#settings">settings</a></nav>`;
+      <nav class="bottom quietly"><span><a href="#notebook">notebook</a><a href="#quizzes">quiz</a></span></nav>`;
   }
 
   function lessons() {
@@ -56,7 +56,7 @@
   // The theme, the texture and the typeface have a page of their own, filled by /looks.js. The row is hidden where the themes can't be loaded.
   function customize() {
     if (!AgoraTheme.available) return settings();
-    app.innerHTML = `<div class="settings"><header class="top"><span>customize</span>${close("#settings")}</header><div id="looks"></div></div>`;
+    app.innerHTML = `<div class="settings">${BACK}<h1 class="heading">customize</h1><div id="looks"></div></div>`;
     Looks.show($("#looks"), AgoraTheme);
   }
   function settings() {
@@ -66,7 +66,7 @@
       <div class="s-group">${row("#versions", `agora ${VERSION}`, "release notes")}${row("#sources", "sources")}</div></div>`;
   }
   function sources() {
-    app.innerHTML = `<div class="settings"><header class="top"><span>sources</span>${close("#settings")}</header>
+    app.innerHTML = `<div class="settings">${BACK}<h1 class="heading">sources</h1>
       <p class="s-print">The course follows the order of Basic Economics by Thomas Sowell, in Agora's own words. It isn't connected with the author or the publisher. </p>
       <p class="s-print">The headlines and the numbers in the experiments are made up, to show which way things move. Where a lesson speaks of a real study, there's a link at its end and in the notebook.</p>
       <p class="s-print">The <a href="https://github.com/ivaturi/agora" target="_blank" rel="noopener">code</a> is MIT licensed. The typefaces are <a href="/fonts/Lora-OFL.txt">Lora</a>, <a href="/fonts/SpaceGrotesk-OFL.txt">Space Grotesk</a> and <a href="fonts/Inter-OFL.txt">Inter</a> (SIL Open Font License).</p>
@@ -75,7 +75,7 @@
 
   function syncScreen(message = "") {
     const on = Store.hasToken(), last = Store.lastSync();
-    app.innerHTML = `<header class="top"><span>sync</span>${close("#settings")}</header>
+    app.innerHTML = `${BACK}
       <form id="connect" class="page" action="#" method="post" autocomplete="on">
         <h2 class="title">${on ? "Synced with your gist" : "Save in a private gist"}</h2>
         <div class="body">${on ? `<p>Your lessons, quizzes and notebook are saved in a private gist on your GitHub account. Agora syncs when you open it, and after every lesson or quiz you finish.</p>
@@ -107,7 +107,7 @@
   // This device has something the gist doesn't: one of them stays.
   function keepScreen(plan, connect, stay) {
     const row = (which, text, note) => `<li><button type="button" data-keep="${which}"><span>${text}<small>${note}</small></span><span class="right-note">→</span></button></li>`;
-    app.innerHTML = `<header class="top"><span>sync</span>${close("#settings")}</header><div class="page"><h2 class="title">There's progress on this device</h2>
+    app.innerHTML = `${BACK}<div class="page"><h2 class="title">There's progress on this device</h2>
         <div class="body"><p>Some of it isn't in your gist. Which do you want to keep?</p></div>
         <ul class="rows keep">${row("here", "keep what's here", "replaces what's saved in your gist")}${row("saved", "keep what's saved", "replaces what's on this device")}</ul>
         <p class="message" role="status"></p></div>`;
@@ -127,7 +127,7 @@
     });
   }
   function versions() {
-    const head = `<header class="top"><span>versions</span>${close("#settings")}</header>`;
+    const head = `${BACK}<h1 class="heading">versions</h1>`;
     app.innerHTML = head;
     fetch(`CHANGELOG.md?v=${VERSION}`).then(r => r.ok ? r.text() : Promise.reject()).then(md =>
       head + `<div class="versions">${parseLog(md).map(v => `<section class="version"><h2><span class="v-number">${esc(v.number)}</span><span>${esc(v.name)}</span><span class="v-date">${v.date ? when(v.date) : ""}</span></h2>
